@@ -2,6 +2,11 @@
 title: MacOS
 ---
 
+# zip every folder in the current working directory
+```bash
+for d in */; do zip -r "${d%/}.zip" "$d"; done
+```
+
 # prevent sleep/sluimerstand
 ```bash
 sudo pmset -a sleep 0
