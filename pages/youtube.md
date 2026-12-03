@@ -1,5 +1,12 @@
+
 * https://ytmp3.nu/
 * https://ytmp3.la/
+
+# custom filter in Brave
+to hide sidebar
+```
+youtube.com##ytd-watch-flexy #secondary
+```
 
 # hide 'More Videos' popup
 add this to 'Filters' in uBlock
