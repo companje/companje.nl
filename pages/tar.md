@@ -2,6 +2,11 @@
 title: TAR
 ---
 
+# kapotte/onvolledige zip uitpakken
+```bash
+bsdtar -xf OneDrive_2026-12-14.zip -C uitgepakt
+```
+
 # tar without compression
 ```bash
 tar cf backup.tar folder
