@@ -2,6 +2,23 @@
 title: Sanyo MBC-550/555
 ---
 
+# Kav Verhouzer - Verhouzer's Rhythm (1-bit Happy Hardcore) on a Sanyo MBC-555
+A happy hardcore version of "Verhouzer's Rhythm" by Kav Verhouzer (   • Kav Verhouzer - Verhouzer's Rhythm  ), played by a Sanyo MBC-555: an MS-DOS computer with an 8088 at 3.58 MHz and no sound chip. The speaker hangs off a single bit that is either high or low. There is no volume control, only frequency and duty cycle.
+
+The 8088 generates all the sound live. Only one sound plays at a time, switching up to 90 times per second between kick, bass, chords and riff. The one exception is the snare, which is mixed into the kick as noise on the same bit.
+
+The six waveforms are drawn by the Sanyo itself, in the time it would otherwise spend waiting between two speaker toggles. Each instrument gets its own lane, although there is only one channel.
+
+Player and music together are a 40 KB .COM file, written in 8088 assembly.
+
+Recorded in the MAME emulator. Not yet tested on real hardware.
+
+<iframe width="1149" height="718" src="https://www.youtube.com/embed/z8Ea7BdeKAU" title="Kav Verhouzer - Verhouzer&#39;s Rhythm (1-bit Happy Hardcore) on a Sanyo MBC-555" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+
+Original track: Kav Verhouzer - Verhouzer's Rhythm
+1-bit version: RickyboyII, with code written by Claude (AI)
+More about the Sanyo MBC-555: https://companje.nl/sanyo
+
 # Bend Tunnel effect
 <iframe style="float:right" width="412" height="733" src="https://www.youtube.com/embed/GLKaQYZoDNA" title="Demoscene BendTunnel on Sanyo MBC-555" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
 
