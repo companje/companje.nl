@@ -11,7 +11,7 @@ The six waveforms are drawn by the Sanyo itself, in the time it would otherwise 
 
 Player and music together are a 40 KB .COM file, written in 8088 assembly.
 
-Recorded in the MAME emulator. Not yet tested on real hardware.
+Recorded in the MAME emulator.
 
 <iframe width="800" height="500" src="https://www.youtube.com/embed/z8Ea7BdeKAU" title="Kav Verhouzer - Verhouzer&#39;s Rhythm (1-bit Happy Hardcore) on a Sanyo MBC-555" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
 
