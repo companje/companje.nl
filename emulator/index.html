@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sanyo MBC-555 emulator</title>
+<!-- One disk in the emulator: index.html?disk=/disks/snake.img. js/emulator.js puts it on a page, under a link to the disk. -->
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; font: 14px/1.4 Roboto, system-ui, sans-serif; color: #212529; background: #fff; }
+#emu { position: relative; }
+[hidden] { display: none !important; }
+.bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 6px 8px; background: #212121; color: #fff; }
+.bar strong { flex: 1 1 8rem; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+button, select { font: inherit; padding: 5px 10px; border: 1px solid #ccc; border-radius: 4px; background: #fff; color: inherit; cursor: pointer; }
+.bar button { border: 0; background: #444; color: #fff; }
+.bar button[aria-expanded="true"] { background: #777; }
+#settings { position: absolute; z-index: 5; right: 8px; width: min(17rem, calc(100% - 16px)); display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 12px; background: #fff; border-radius: 0 0 6px 6px; box-shadow: 0 8px 24px rgba(0,0,0,.5); }
+#settings label { grid-column: 1 / -1; display: grid; grid-template-columns: 5.5rem 1fr; align-items: center; }
+#settings label > * { width: 100%; min-width: 0; margin: 0; }
+#sound, #drive { grid-column: 1 / -1; }
+#monitor { position: relative; aspect-ratio: 4 / 3; background: #000; outline: none; overflow: hidden; }
+#monitor.drop { box-shadow: inset 0 0 0 6px #a0a; }
+canvas { display: block; width: 100%; height: 100%; filter: brightness(var(--brightness, 1.35)); }
+.line { display: flex; justify-content: space-between; align-items: center; padding: 5px 8px; font: 12px/1.5 Consolas, Monaco, monospace; color: #aaa; background: #111; }
+#led { width: 14px; height: 6px; border-radius: 2px; background: #5a1a1a; }
+#led.on { background: #ff3b30; box-shadow: 0 0 8px #ff3b30; }
+#keys { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 0; }
+#keys button { min-width: 2.6rem; font-family: Consolas, Monaco, monospace; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+#keys button:active { background: #212529; color: #fff; }
+#keys .wide { min-width: 5rem; }
+#typed { position: absolute; opacity: 0; width: 1px; height: 1px; font-size: 16px; pointer-events: none; }
+@media (max-width: 480px) { .bar strong { flex-basis: 100%; } .bar button { flex: 1 1 auto; } }
+/* over the whole screen: js/emulator.js makes the frame that big */
+.full body { background: #000; }
+.full #emu { height: 100vh; height: 100dvh; display: flex; flex-direction: column; }
+.full #monitor { flex: 1 1 0; min-height: 0; aspect-ratio: auto; display: grid; place-items: center; container-type: size; }
+.full canvas { width: min(100cqw, 133.33cqh); height: min(100cqh, 75cqw); }
+.full #keys { justify-content: center; }
+</style>
+</head>
+<body>
+<div id="emu">
+  <div class="bar">
+    <strong id="title"></strong>
+    <button type="button" id="b-settings" aria-expanded="false" aria-controls="settings">Settings</button>
+    <button type="button" id="b-keys" aria-expanded="false" aria-controls="keys">Keys</button>
+    <button type="button" id="b-full">Full screen</button>
+    <button type="button" id="b-close" aria-label="Close the emulator">✕</button>
+  </div>
+  <div id="settings" hidden>
+    <button type="button" id="reset">Reset</button>
+    <button type="button" id="pause">Pause</button>
+    <button type="button" id="sound" aria-pressed="false">🔇 Sound off</button>
+    <button type="button" id="drive" aria-pressed="true">💾 Drive noise on</button>
+    <label>Monitor <select id="tint"><option value="color">Colour</option><option value="green">Green</option><option value="amber">Amber</option></select></label>
+    <label>Brightness <input type="range" id="bright" min="80" max="170" step="5" value="135"></label>
+    <label>Speed <select id="speed"><option value="1">3.58 MHz</option><option value="2">2×</option><option value="8">8×</option></select></label>
+  </div>
+  <div id="monitor" tabindex="0" aria-label="Emulator screen. Click to type."><canvas id="screen" width="1280" height="1000"></canvas></div>
+  <div class="line"><span id="status" role="status"></span><span id="led" title="Drive A:"></span></div>
+  <div id="keys" hidden>
+    <button type="button" data-code="27">Esc</button>
+    <button type="button" data-code="3">Break</button>
+    <button type="button" data-code="16">PF1</button>
+    <button type="button" data-code="17">PF2</button>
+    <button type="button" data-code="18">PF3</button>
+    <button type="button" data-code="119">W</button>
+    <button type="button" data-code="97">A</button>
+    <button type="button" data-code="115">S</button>
+    <button type="button" data-code="100">D</button>
+    <button type="button" data-code="28" aria-label="Cursor left">◀</button>
+    <button type="button" data-code="30" aria-label="Cursor up">▲</button>
+    <button type="button" data-code="31" aria-label="Cursor down">▼</button>
+    <button type="button" data-code="29" aria-label="Cursor right">▶</button>
+    <button type="button" data-code="32" class="wide">Space</button>
+    <button type="button" data-code="13" class="wide">Enter</button>
+    <button type="button" id="b-typed" class="wide">⌨ Keyboard</button>
+    <input id="typed" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Type to the emulator">
+  </div>
+</div>
+<script type="module">
+import { Emulator } from './ui.js';
+const $ = (id) => document.getElementById(id), framed = window.parent !== window;
+const tell = (o) => { if (framed) window.parent.postMessage(Object.assign({ type: 'emulator' }, o), location.origin); };
+const saved = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } };
+const monitor = $('monitor'), focus = () => monitor.focus({ preventScroll: true });
+new ResizeObserver(() => { if (!document.documentElement.classList.contains('full')) tell({ height: Math.ceil($('emu').getBoundingClientRect().height) }); }).observe($('emu'));
+
+const emu = new Emulator({ canvas: $('screen'), base: '../', onStatus: (t) => { $('status').textContent = t; } });
+
+// settings
+const show = (id, on) => { $(id).hidden = !on; $('b-' + id).setAttribute('aria-expanded', String(on)); };
+$('b-settings').onclick = () => show('settings', $('settings').hidden);
+$('b-keys').onclick = () => { show('keys', $('keys').hidden); focus(); };
+document.addEventListener('pointerdown', (e) => { if (!e.target.closest('#settings, #b-settings')) show('settings', false); });
+show('keys', matchMedia('(pointer: coarse)').matches); // a phone has no other keys
+$('reset').onclick = () => { emu.reset(); focus(); };
+$('pause').onclick = () => { emu.paused = !emu.paused; $('pause').textContent = emu.paused ? 'Resume' : 'Pause'; };
+$('sound').onclick = async () => {
+  await emu.enableAudio();
+  const on = $('sound').getAttribute('aria-pressed') !== 'true';
+  emu.setMuted(!on); $('sound').setAttribute('aria-pressed', String(on)); $('sound').textContent = on ? '🔊 Sound on' : '🔇 Sound off';
+};
+const noise = (on) => { emu.setDriveNoise(on); $('drive').setAttribute('aria-pressed', String(on)); $('drive').textContent = '💾 Drive noise ' + (on ? 'on' : 'off'); };
+noise(saved('drive-noise') !== 'off');
+$('drive').onclick = () => { const on = $('drive').getAttribute('aria-pressed') !== 'true'; noise(on); saved('drive-noise', on ? 'on' : 'off'); };
+$('tint').onchange = () => { emu.m.monitor = $('tint').value; };
+$('speed').onchange = () => { emu.speed = +$('speed').value; };
+const bright = () => monitor.style.setProperty('--brightness', $('bright').value / 100);
+$('bright').value = saved('brightness') || 135; bright();
+$('bright').oninput = () => { bright(); saved('brightness', $('bright').value); };
+
+// the page around it
+$('b-full').hidden = $('b-close').hidden = !framed;
+$('b-full').onclick = () => { tell({ full: !document.documentElement.classList.contains('full') }); focus(); };
+$('b-close').onclick = () => tell({ close: true });
+window.setFull = (on) => { document.documentElement.classList.toggle('full', on); $('b-full').textContent = on ? 'Exit full screen' : 'Full screen'; };
+
+// keyboard
+monitor.addEventListener('keydown', (e) => { if (emu.running && emu.key(e)) e.preventDefault(); });
+monitor.addEventListener('click', focus);
+document.querySelectorAll('#keys [data-code]').forEach((b) => b.addEventListener('pointerdown', (e) => { e.preventDefault(); emu.sendCode(+b.dataset.code); }));
+$('b-typed').onclick = () => $('typed').focus();
+$('typed').addEventListener('keydown', (e) => { const c = { Enter: 13, Backspace: 8 }[e.key]; if (c) { emu.sendCode(c); e.preventDefault(); } });
+$('typed').addEventListener('input', () => { emu.type($('typed').value); $('typed').value = ''; });
+
+// your own disk: drop it on the screen
+monitor.addEventListener('dragover', (e) => { e.preventDefault(); monitor.classList.add('drop'); });
+monitor.addEventListener('dragleave', () => monitor.classList.remove('drop'));
+monitor.addEventListener('drop', async (e) => {
+  e.preventDefault(); monitor.classList.remove('drop');
+  const f = e.dataTransfer.files[0]; if (!f) return;
+  if (!e.shiftKey) $('title').textContent = f.name;
+  emu.boot(new Uint8Array(await f.arrayBuffer()), f.name, e.shiftKey ? 1 : 0); focus();
+});
+setInterval(() => $('led').classList.toggle('on', !!emu.m && (emu.m.fdc.status & 1) === 1), 50);
+
+await emu.init();
+const q = new URLSearchParams(location.search), disk = new URL(q.get('disk') || '', location.href), name = decodeURIComponent(disk.pathname.split('/').pop());
+$('title').textContent = q.get('title') || name;
+if (disk.origin === location.origin && /^\/(disks|downloads)\//.test(disk.pathname)) {
+  const r = await fetch(disk).catch(() => null);
+  if (r && r.ok && !/html/.test(r.headers.get('content-type') || '')) {
+    const how = ['swap', 'run', 'basic'].filter((k) => disk.searchParams.get(k)).map((k) => ({ [k]: disk.searchParams.get(k) }))[0];
+    if (how) await emu.launch('/disks/msdos211.img', 'MS-DOS 2.11', disk.href, name, how); // start MS-DOS first
+    else await emu.boot(new Uint8Array(await r.arrayBuffer()), name);
+    focus();
+  }
+  else $('status').textContent = 'Cannot find ' + disk.pathname;
+} else $('status').textContent = 'Drop a disk image on the screen.';
+</script>
+</body>
+</html>

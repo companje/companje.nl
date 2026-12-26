@@ -6,6 +6,7 @@
 <script src="/js/sketch.js"></script>
 <script src="/js/prism.js"></script>
 <script src="/js/main.js"></script>
+<script src="/js/emulator.js"></script>
 <script type="text/javascript">new WOW().init();</script>
 <script src="js/jquery-3.3.1.min.js"></script>
 <script src="js/jquery.fancybox.min.js"></script>

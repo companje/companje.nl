@@ -36,6 +36,7 @@ Original track: Kav Verhouzer - Verhouzer's Rhythm
 # I converted my 1996 SNAKE to run on the Sanyo 
 I wrote a SNAKE game in assembly in 1996 for my 386 computer. 30 years later I converted it to 8088 assembly to run on my Sanyo MBC-550.
 * https://github.com/companje/SNAKE-for-Sanyo-MBC-555
+* [Run SNAKE in the emulator](/disks/snake.img)
 
 <img width="30%" alt="gnsake-menu" src="https://github.com/user-attachments/assets/166cc3ca-ba55-4d19-84a2-db884aaf9a6c" />
 <img width="30%" alt="gsnake-play-pause" src="https://github.com/user-attachments/assets/78093475-e1a3-4cb7-adc5-2ff77bea3f3c" />
