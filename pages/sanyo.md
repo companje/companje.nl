@@ -6,8 +6,9 @@ dates: true
 # Various experiments in online Sanyo Emulator
 ![twister](disks/twister.img)
 ![city-flight](disks/city-flight.img)
+![wolfram](disks/wolfram.img)
+
 ![bubble-universe](disks/bubble-universe.img)
-![bubble-galaxy](disks/bubble-galaxy.img)
 ![mind-spin](disks/mind-spin.img)
 ![size-illusion](disks/size-illusion.img)
 ![tunnel-pages](disks/tunnel-pages.img)
@@ -17,10 +18,10 @@ dates: true
 ![minibars](disks/minibars.img)
 ![elastic-columns](disks/elastic-columns.img)
 
-![wolfram](disks/wolfram.img)
 ![verlet](disks/verlet.img)
 
 
+![bubble-galaxy](disks/bubble-galaxy.img)
 ![blow-2026](disks/blow-2026.img)
 ![blow-em-away-story](disks/blow-em-away-story.img)
 ![city-512](disks/city-512.img)
