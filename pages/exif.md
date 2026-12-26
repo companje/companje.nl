@@ -2,6 +2,11 @@
 title: EXIF
 ---
 
+# remove exif data from all jpg, jpeg and png in folder
+```bash
+exiftool -all= -overwrite_original -r -ext jpg -ext jpeg -ext png .
+```
+
 # set file creation date from EXIF
 see [set-movie-creation-date.sh](/set-movie-creation-date)
 
