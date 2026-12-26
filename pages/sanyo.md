@@ -18,7 +18,6 @@ Recorded in the MAME emulator.
 
 Original track: Kav Verhouzer - Verhouzer's Rhythm
 1-bit version: RickyboyII, with code written by Claude (AI)
-More about the Sanyo MBC-555: https://companje.nl/sanyo
 
 # Bend Tunnel effect
 <iframe width="412" height="733" src="https://www.youtube.com/embed/GLKaQYZoDNA" title="Demoscene BendTunnel on Sanyo MBC-555" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
