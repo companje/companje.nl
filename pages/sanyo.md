@@ -7,18 +7,17 @@ dates: true
 ![twister](disks/twister.img)
 ![city-flight](disks/city-flight.img)
 ![wolfram](disks/wolfram.img)
-
-![bubble-universe](disks/bubble-universe.img)
 ![mind-spin](disks/mind-spin.img)
 ![size-illusion](disks/size-illusion.img)
 ![tunnel-pages](disks/tunnel-pages.img)
+![verlet](disks/verlet.img)
+![bubble-universe](disks/bubble-universe.img)
 
 ![bars-mooi](disks/bars-mooi.img)
 ![bars-rgb](disks/bars-rgb.img)
 ![minibars](disks/minibars.img)
 ![elastic-columns](disks/elastic-columns.img)
 
-![verlet](disks/verlet.img)
 
 
 ![bubble-galaxy](disks/bubble-galaxy.img)
