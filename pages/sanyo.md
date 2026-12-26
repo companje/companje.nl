@@ -18,39 +18,6 @@ dates: true
 ![minibars](disks/minibars.img)
 ![elastic-columns](disks/elastic-columns.img)
 
-
-
-![bubble-galaxy](disks/bubble-galaxy.img)
-![blow-2026](disks/blow-2026.img)
-![blow-em-away-story](disks/blow-em-away-story.img)
-![city-512](disks/city-512.img)
-![city-in-a-bottle](disks/city-in-a-bottle.img)
-![logistic-map](disks/logistic-map.img)
-![metaballs](disks/metaballs.img)
-![minsky-wave](disks/minsky-wave.img)
-![moire-pageflip](disks/moire-pageflip.img)
-![motor-illusion](disks/motor-illusion.img)
-![roll-city](disks/roll-city.img)
-![roll-mars](disks/roll-mars.img)
-![ship-flies](disks/ship-flies.img)
-![ship-turns](disks/ship-turns.img)
-![sprite-parade](disks/sprite-parade.img)
-![starfield](disks/starfield.img)
-![sweep](disks/sweep.img)
-![test-card](disks/test-card.img)
-![tixy-shapes](disks/tixy-shapes.img)
-![topo-game](disks/topo-game.img)
-![tune-midi](disks/tune-midi.img)
-![tune-two-voices](disks/tune-two-voices.img)
-![tuner](disks/tuner.img)
-![tunnel-live](disks/tunnel-live.img)
-![tunnel-lzss](disks/tunnel-lzss.img)
-![two-samples](disks/two-samples.img)
-![visible-sound](disks/visible-sound.img)
-![wav-clip](disks/wav-clip.img)
-![world-computer](disks/world-computer.img)
-![world](disks/world.img)
-
 # Verhouzer's Rhythm converted to 1-bit Happy Hardcore on a Sanyo MBC-555
 A happy hardcore version of "Verhouzer's Rhythm" by Kav Verhouzer (Kav Verhouzer - Verhouzer's Rhythm), played by a Sanyo MBC-555: an MS-DOS computer with an 8088 at 3.58 MHz and no sound chip. The speaker hangs off a single bit that is either high or low. There is no volume control, only frequency and duty cycle.
 
