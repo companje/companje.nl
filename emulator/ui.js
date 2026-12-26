@@ -35,10 +35,13 @@ export class Emulator {
     await this.boot(data, name);
   }
   async boot(data, name, drive = 0) {
-    if (drive === 0) this.script = null;
+    if (drive === 0) { this.script = null; this.launched = null; }
     let disk;
     try { disk = await Disk.load(data, name); }
     catch (e) { this.onStatus(`Cannot read ${name}: ${e.message}`); return; }
+    this.start(disk, name, drive);
+  }
+  start(disk, name, drive = 0) {
     this.m.insert(drive, disk);
     if (drive === 0) { this.diskName = name; this.m.reset(); this.audioPos = this.m.cycles; this.m.speakerEvents.length = 0; }
     this.onStatus(drive === 0 ? `Booting ${name}` : `${name} in drive B:`);
@@ -53,8 +56,12 @@ export class Emulator {
     if (typeof how === 'string') how = { swap: how };
     this.onStatus(`Loading ${diskName}…`);
     const [sys, prog] = await Promise.all([bootUrl, diskUrl].map(async (u) => new Uint8Array(await (await fetch(u)).arrayBuffer())));
-    const progDisk = await Disk.load(prog, diskName);
-    await this.boot(sys, bootName);
+    this.launched = { sysDisk: await Disk.load(sys, bootName), bootName, progDisk: await Disk.load(prog, diskName), diskName, how };
+    this.relaunch();
+  }
+  relaunch() { // also for a reset: the disk that is in A: by then may not be able to boot
+    const { sysDisk, bootName, progDisk, diskName, how } = this.launched;
+    this.start(sysDisk, bootName);
     this.onStatus(`Starting MS-DOS, then ${diskName}…`);
     const steps = [[6, () => this.type('\n')], [8, () => this.type('\n')]]; const done = [2, () => { this.diskName = diskName; this.onStatus(`Running ${diskName}`); }]; let t;
     const add = (at, fn) => { steps.push([at, fn]); t = at; };
@@ -72,7 +79,9 @@ export class Emulator {
     while (s.steps.length && this.m.cycles - s.start >= s.steps[0][0] * CPU_HZ) s.steps.shift()[1]();
     if (!s.steps.length) this.script = null;
   }
-  reset() { this.script = null; this.m.reset(); this.audioPos = this.m.cycles; this.m.speakerEvents.length = 0; this.onStatus(`Reset · ${this.diskName}`); }
+  reset() {
+    if (this.launched) { this.relaunch(); return; }
+    this.script = null; this.m.reset(); this.audioPos = this.m.cycles; this.m.speakerEvents.length = 0; this.onStatus(`Reset · ${this.diskName}`); }
 
   // ---------- main loop
   loop(t) {
