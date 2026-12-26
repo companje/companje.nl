@@ -1,5 +1,6 @@
 ---
 title: Sanyo MBC-550/555
+dates: true
 ---
 
 # Kav Verhouzer - Verhouzer's Rhythm converted to 1-bit Happy Hardcore on a Sanyo MBC-555

@@ -1,0 +1,27 @@
+# Keeps dates/*.json up to date: the date of every section on the notes pages with "dates: true".
+name: Dates
+on:
+  push:
+    branches: [master]
+    paths: ['pages/**', 'scripts/update-dates.py']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: dates
+jobs:
+  dates:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: master
+          fetch-depth: 0 # the dates come from the whole history
+      - run: python3 scripts/update-dates.py
+      - run: |
+          git add dates
+          git diff --cached --quiet && exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Update section dates'
+          git pull --rebase
+          git push

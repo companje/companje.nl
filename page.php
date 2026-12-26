@@ -20,6 +20,12 @@ $html = $document->getContent();
 
 $html = preg_replace('#<h1([^>]*)>(.*)</h1>#m','<h2$1>$2</h2>', $html); //h1 to h2
 
+$dated = !empty($yaml['dates']) && is_file("dates/$page.json");
+if ($dated) {
+  include "sections.php";
+  $html = dated_sections($html, json_decode(file_get_contents("dates/$page.json"), true));
+}
+
 include "header.php" 
 ?>
 
@@ -36,9 +42,22 @@ include "header.php"
             <div class="card-body">
 
               <!--Title-->
+              <?php if ($dated) { ?>
+              <link href="/css/sections.css?v=<?=filemtime('css/sections.css')?>" rel="stylesheet">
+              <div class="sec-top">
+                <h1 class="card-title"><?=$title?></h1>
+                <div class="sec-search">
+                  <input type="search" id="sec-q" placeholder="Search..." aria-label="Search this page" autocomplete="off">
+                  <span id="sec-n" role="status"></span>
+                </div>
+              </div>
+              <?php } else { ?>
               <h1 class="card-title"><?=$title?></h1>
+              <?php } ?>
 
               <?=$html?>
+
+              <?php if ($dated) { ?><script src="/js/sections.js?v=<?=filemtime('js/sections.js')?>"></script><?php } ?>
 
             </div>
 

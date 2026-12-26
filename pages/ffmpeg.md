@@ -2,6 +2,7 @@
 title: ffmpeg
 permalink: /ffmpeg
 tags: ['notes','software','video']
+dates: true
 ---
 
 # increase brightness (ie. of iPhone video)
