@@ -7,6 +7,11 @@ Link to a disk in a note, and it opens in the emulator on the page:
     [Run SNAKE](/disks/snake.img)
     [MS-DOS 2.11](/disks/msdos211.img)
 
+Written as an image it is a small running screen; several next to each other is fine. A click opens the emulator:
+
+    ![SNAKE](/disks/snake.img)
+    <img src="/disks/snake.img" alt="SNAKE" width="320">
+
 - `.img` (160, 180, 320 or 360 KB) or `.hfe`. A disk that boots by itself needs nothing more. For other disks the emulator can start MS-DOS 2.11 (`msdos211.img`) first:
   - `/disks/game.img?run=GAME`: the disk in drive B:, then types `GAME`.
   - `/disks/game.img?basic=GAME`: the disk in drive B:, then runs `GAME.BAS` in BASIC.

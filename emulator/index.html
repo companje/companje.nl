@@ -44,7 +44,6 @@ canvas { display: block; width: 100%; height: 100%; filter: brightness(var(--bri
   <div class="bar">
     <strong id="title"></strong>
     <button type="button" id="b-settings" aria-expanded="false" aria-controls="settings">Settings</button>
-    <button type="button" id="b-keys" aria-expanded="false" aria-controls="keys">Keys</button>
     <button type="button" id="b-full">Full screen</button>
     <button type="button" id="b-close" aria-label="Close the emulator">✕</button>
   </div>
@@ -90,11 +89,10 @@ new ResizeObserver(() => { if (!document.documentElement.classList.contains('ful
 const emu = new Emulator({ canvas: $('screen'), base: '../', onStatus: (t) => { $('status').textContent = t; } });
 
 // settings
-const show = (id, on) => { $(id).hidden = !on; $('b-' + id).setAttribute('aria-expanded', String(on)); };
-$('b-settings').onclick = () => show('settings', $('settings').hidden);
-$('b-keys').onclick = () => { show('keys', $('keys').hidden); focus(); };
-document.addEventListener('pointerdown', (e) => { if (!e.target.closest('#settings, #b-settings')) show('settings', false); });
-show('keys', matchMedia('(pointer: coarse)').matches); // a phone has no other keys
+const settings = (on) => { $('settings').hidden = !on; $('b-settings').setAttribute('aria-expanded', String(on)); };
+$('b-settings').onclick = () => settings($('settings').hidden);
+document.addEventListener('pointerdown', (e) => { if (!e.target.closest('#settings, #b-settings')) settings(false); });
+$('keys').hidden = !matchMedia('(pointer: coarse)').matches; // only a phone or tablet needs keys on the screen
 $('reset').onclick = () => { emu.reset(); focus(); };
 $('pause').onclick = () => { emu.paused = !emu.paused; $('pause').textContent = emu.paused ? 'Resume' : 'Pause'; };
 $('sound').onclick = async () => {

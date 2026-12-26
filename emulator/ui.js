@@ -153,6 +153,7 @@ export class Emulator {
     let code = KEYMAP[e.key];
     if (code === undefined && e.key.length === 1) code = e.key.charCodeAt(0);
     if (code === undefined || code > 0x7F) return false;
+    if (e.ctrlKey && e.key.toLowerCase() === 'c') { this.sendCode(0x03); return true; } // Break, as everywhere else (the Sanyo itself: CLOSE)
     if (e.ctrlKey && /^[a-z]$/i.test(e.key)) { this.m.keyDown(e.key.toLowerCase().charCodeAt(0), true); return true; }
     if (e.shiftKey && /^F([1-5])$/.test(e.key)) code += 5;
     this.m.keyDown(code, false);
