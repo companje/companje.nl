@@ -3,7 +3,7 @@ title: Sanyo MBC-550/555
 dates: true
 ---
 
-# Time Bandit (HFE image)
+# Various experiments in online Sanyo Emulator
 ![twister](disks/twister.img)
 ![bars-mooi](disks/bars-mooi.img)
 ![bars-rgb](disks/bars-rgb.img)
