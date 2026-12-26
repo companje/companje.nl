@@ -14,14 +14,19 @@ dates: true
 
 ![bars-mooi](disks/bars-mooi.img)
 ![bars-rgb](disks/bars-rgb.img)
+![minibars](disks/minibars.img)
+![elastic-columns](disks/elastic-columns.img)
+
+![wolfram](disks/wolfram.img)
+![verlet](disks/verlet.img)
+
+
 ![blow-2026](disks/blow-2026.img)
 ![blow-em-away-story](disks/blow-em-away-story.img)
 ![city-512](disks/city-512.img)
 ![city-in-a-bottle](disks/city-in-a-bottle.img)
-![elastic-columns](disks/elastic-columns.img)
 ![logistic-map](disks/logistic-map.img)
 ![metaballs](disks/metaballs.img)
-![minibars](disks/minibars.img)
 ![minsky-wave](disks/minsky-wave.img)
 ![moire-pageflip](disks/moire-pageflip.img)
 ![motor-illusion](disks/motor-illusion.img)
@@ -41,10 +46,8 @@ dates: true
 ![tunnel-live](disks/tunnel-live.img)
 ![tunnel-lzss](disks/tunnel-lzss.img)
 ![two-samples](disks/two-samples.img)
-![verlet](disks/verlet.img)
 ![visible-sound](disks/visible-sound.img)
 ![wav-clip](disks/wav-clip.img)
-![wolfram](disks/wolfram.img)
 ![world-computer](disks/world-computer.img)
 ![world](disks/world.img)
 
