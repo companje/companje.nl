@@ -46,9 +46,9 @@ function sourceLine(source, x, y) {
   var fallback = above && head ? start + 1 : 0;
 
   // A picture or video: by its address
-  var media = el.closest('img,iframe,video,audio,source');
-  if (media && media.getAttribute('src')) {
-    for (i = start; i < end; i++) if (decode(src[i]).indexOf(media.getAttribute('src')) > -1) return i + 1;
+  var media = el.closest('img,iframe,video,audio,source,[data-disk]'), address = media && (media.getAttribute('src') || media.getAttribute('data-disk'));
+  if (address) {
+    for (i = start; i < end; i++) if (decode(src[i]).indexOf(address) > -1) return i + 1;
     return fallback;
   }
 

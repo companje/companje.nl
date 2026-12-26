@@ -54,10 +54,11 @@
   }
 
   // ---------- small running screens
+  function address(img) { return img.getAttribute('data-disk') || img.getAttribute('src') || ''; } // page.php makes it data-disk
   function small(img) {
-    var to = new URL(img.getAttribute('src'), location.href), name = img.alt || decodeURIComponent(to.pathname.split('/').pop());
+    var to = new URL(address(img), location.href), name = img.alt || decodeURIComponent(to.pathname.split('/').pop());
     var b = document.createElement('button'), c = document.createElement('canvas'), label = document.createElement('span'), emu = null, visible = false, ready = null;
-    b.type = 'button'; b.title = 'Open ' + name + ' in the emulator';
+    b.type = 'button'; b.setAttribute('data-disk', address(img)); b.title = 'Open ' + name + ' in the emulator';
     b.style.cssText = 'display:inline-block;vertical-align:top;width:' + (img.getAttribute('width') || 240) + (/%$/.test(img.getAttribute('width')) ? '' : 'px') + ';max-width:100%;margin:0 8px 8px 0;padding:0;border:0;background:#111;color:#ccc;font:12px/1.8 Consolas,Monaco,monospace;cursor:pointer';
     c.width = 1280; c.height = 1000; c.style.cssText = 'position:static;z-index:auto;display:block;width:100%;height:auto;aspect-ratio:4/3;background:#000;filter:brightness(1.35)';
     label.textContent = name;
@@ -79,8 +80,8 @@
       if (emu) emu.paused = !visible; // out of sight it stands still
     }).observe(b);
   }
-  Array.prototype.forEach.call(document.querySelectorAll('.card-body img[src]'), function (img) {
-    var to = new URL(img.getAttribute('src'), location.href);
+  Array.prototype.forEach.call(document.querySelectorAll('.card-body img'), function (img) {
+    var to = new URL(address(img), location.href);
     if (to.origin === location.origin && DISK.test(to.pathname)) small(img);
   });
 })();

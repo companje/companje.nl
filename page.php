@@ -20,6 +20,9 @@ $html = $document->getContent();
 
 $html = preg_replace('#<h1([^>]*)>(.*)</h1>#m','<h2$1>$2</h2>', $html); //h1 to h2
 
+// ![name](/disks/name.img) is a small emulator screen (js/emulator.js): keep the browser from loading the disk as a picture
+$html = preg_replace('#(<img\b[^>]*?)\ssrc="(/?(?:disks|downloads)/[^"]+\.(?:img|hfe)(?:\?[^"]*)?)"#i', '$1 data-disk="$2"', $html);
+
 $dated = !empty($yaml['dates']) && is_file("dates/$page.json");
 if ($dated) {
   include "sections.php";
