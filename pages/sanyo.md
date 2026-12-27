@@ -3,7 +3,8 @@ title: Sanyo MBC-550/555
 dates: true
 ---
 
-# Various experiments in online Sanyo Emulator
+# Various experiments in my online Sanyo Emulator
+During Christmas 2026 I and Claude created an online Sanyo Emulator in Javascript. The emulator can boot .img and .hfe diskimages. Multiple instances can run at the same time as you can see in the gallery below. It can also boot flux copies of disks with copy protection such as Time Bandit.
 ![twister](disks/twister.img)
 ![city-flight](disks/city-flight.img)
 ![wolfram](disks/wolfram.img)
@@ -18,8 +19,9 @@ dates: true
 ![minibars](disks/minibars.img)
 ![elastic-columns](disks/elastic-columns.img)
 
-![Time Bandit by MichTron](disks/0125-Time-Bandit-by-MichTron.hfe)
-![Mudpies by MichTron](disks/0127-Mudpies-by-MichTron.hfe)
+# Games by Michtron
+![Time Bandit by MichTron](disks/0125-Time-Bandit-by-MichTron.hfe?swap=BANDIT)
+![Mudpies by MichTron](disks/0127-Mudpies-by-MichTron.hfe?swap=mudpies)
 ![Demon Seed](disks/0262-Demon-Seed.hfe)
 ![Cashman-126](disks/0282-Cashman-126.hfe)
 
