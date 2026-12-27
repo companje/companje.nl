@@ -1,0 +1,19 @@
+[
+{"key": "arrowkeys", "title": "arrow keys", "at": "2023-09-02T16:24:44+02:00"},
+{"key": "filterpixelsbasedonnumberofneighbours", "title": "filter pixels based on number of neighbours", "at": "2023-08-31T15:24:53+02:00", "edited": "2023-09-02T12:40:18+02:00"},
+{"key": "sharpen", "title": "sharpen", "at": "2023-09-03T21:46:43+02:00"},
+{"key": "removelonelypixels", "title": "remove lonely pixels", "at": "2023-08-31T15:25:35+02:00"},
+{"key": "replacepixelswithvalue0byvalue255usingnumpy", "title": "replace pixels with value 0 by value 255 using numpy", "at": "2023-08-31T11:04:18+02:00"},
+{"key": "convertgraytorgb", "title": "convert gray to rgb", "at": "2023-08-21T12:37:13+02:00"},
+{"key": "homography", "title": "homography", "at": "2023-08-20T23:34:38+02:00"},
+{"key": "mouse", "title": "mouse", "at": "2023-08-20T13:02:08+02:00"},
+{"key": "newrgbimage", "title": "new rgb image", "at": "2023-08-20T10:13:14+02:00"},
+{"key": "setfocustoimagewindowopencv", "title": "set focus to image window opencv", "at": "2021-12-20T11:23:23+01:00"},
+{"key": "sampleimagesinopencvgithubrepo", "title": "sample images in opencv github repo", "at": "2021-12-19T12:50:21+01:00"},
+{"key": "seealso", "title": "see also", "at": "2018-06-20T16:30:45+02:00"},
+{"key": "notesonfindcontours", "title": "Notes on findContours", "at": "2018-07-02T16:41:20+02:00", "edited": "2023-12-13T09:19:59+01:00"},
+{"key": "subtractvsabsdiff", "title": "Subtract vs absdiff", "at": "2018-06-09T01:09:17+02:00"},
+{"key": "opticalflow", "title": "Optical Flow", "at": "2018-06-06T23:44:06+02:00", "edited": "2018-08-29T12:02:22+02:00"},
+{"key": "thresholding", "title": "Thresholding", "at": "2016-04-07T22:56:49+02:00"},
+{"key": "various", "title": "Various", "at": "2014-11-23T16:33:12+01:00", "edited": "2018-06-06T23:44:06+02:00"}
+]

@@ -1,0 +1,15 @@
+[
+{"key": "paddleocr", "title": "paddleOCR", "at": "2026-11-11T10:31:21+01:00"},
+{"key": "ocrmypdfappleocr", "title": "OCRmyPDF-AppleOCR", "at": "2026-01-12T21:02:54+01:00"},
+{"key": "ocrmypdf", "title": "ocrmypdf", "at": "2026-01-12T21:01:00+01:00"},
+{"key": "textrecognitionapi", "title": "Text Recognition API", "at": "2023-02-20T22:05:38+01:00"},
+{"key": "printparameters", "title": "print parameters", "at": "2021-10-04T17:16:01+02:00"},
+{"key": "justsupplymultipleparameterconfigfiles", "title": "just supply multiple 'parameter'/'config' files.", "at": "2021-10-04T17:16:01+02:00", "edited": "2021-10-05T17:11:04+02:00"},
+{"key": "getimagesgivestheintermediateinputimageusefulfordebugging", "title": "get.images gives the intermediate/input image useful for debugging", "at": "2021-10-04T17:17:04+02:00"},
+{"key": "tesseractinpython", "title": "tesseract in Python", "at": "2021-06-08T11:10:12+02:00"},
+{"key": "compressedpdf", "title": "compressed pdf", "at": "2021-05-25T17:37:52+02:00"},
+{"key": "ocrad", "title": "OCRAD", "at": "2017-06-21T14:23:49+02:00", "edited": "2021-01-28T15:52:14+01:00"},
+{"key": "or", "title": "or", "at": "2017-06-28T23:25:45+02:00", "edited": "2021-01-28T15:52:14+01:00"},
+{"key": "tesseract", "title": "tesseract", "at": "2021-01-28T15:51:51+01:00"},
+{"key": "other", "title": "other", "at": "2021-05-25T17:37:52+02:00"}
+]

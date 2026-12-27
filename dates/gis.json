@@ -1,0 +1,12 @@
+[
+{"key": "seealso", "title": "see also", "at": "2025-08-26T10:21:45+02:00"},
+{"key": "percelenengerechtengeografischbinnenprovincieutrechtofbinnen2kmafstand", "title": "percelen en gerechten geografisch binnen provincie utrecht of binnen 2km afstand", "at": "2026-02-02T14:23:14+01:00"},
+{"key": "queryhisgisutrecht1832gerechten", "title": "Query HISGIS Utrecht <1832 Gerechten", "at": "2024-11-25T21:29:57+01:00"},
+{"key": "zoekennaarachtergrondkaarteninhetnationaalgeoregister", "title": "Zoeken naar achtergrondkaarten in het nationaalgeoregister", "at": "2024-11-25T21:28:42+01:00"},
+{"key": "coordinatesystemsmapinfo", "title": "Coordinate Systems MapInfo", "at": "2024-11-24T22:29:15+01:00"},
+{"key": "convertmapinfotabepsg28992rdtogeojsonesp4326wsg84", "title": "convert MapInfo TAB (EPSG28992 RD) to geojson (ESP4326 wsg84)", "at": "2024-11-23T15:18:54+01:00", "edited": "2025-08-26T10:20:27+02:00"},
+{"key": "convertmapinfotabforceepsg28992rdtoesp4326wsg84geojson", "title": "convert MapInfo TAB (force EPSG28992 RD) to ESP4326 wsg84 geojson", "at": "2025-08-26T10:20:27+02:00"},
+{"key": "gdal", "title": "GDAL", "at": "2024-09-30T13:48:49+02:00"},
+{"key": "loadtabfilewithgeopandas", "title": "load .TAB file with geopandas", "at": "2024-09-30T13:48:49+02:00"},
+{"key": "geopandas", "title": "geopandas", "at": "2024-04-15T22:11:19+02:00"}
+]

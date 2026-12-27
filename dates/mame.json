@@ -1,0 +1,9 @@
+[
+{"key": "startmame", "title": "start mame", "at": "2026-06-26T15:33:02+02:00"},
+{"key": "globaleromsmap", "title": "globale roms/ map", "at": "2026-06-07T23:27:42+02:00"},
+{"key": "setbreakpointatbootsectorcodestartandtraceinstructionsandvalueofdithenquitathltlocation", "title": "set breakpoint (at bootsector code start) and trace instructions and value of DI, then quit at HLT location", "at": "2025-10-12T10:46:24+02:00"},
+{"key": "logallexcecutedinstructions", "title": "log all excecuted instructions", "at": "2025-07-15T08:41:21+02:00"},
+{"key": "capturemovie", "title": "capture movie", "at": "2025-05-13T14:09:53+02:00"},
+{"key": "mamedebuggerluascriptconsole", "title": "mame debugger lua script console", "at": "2024-12-01T15:54:13+01:00"},
+{"key": "save1mbofmemorytofileeveryframe", "title": "save 1MB of memory to file every frame", "at": "2024-12-01T20:31:45+01:00"}
+]

@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Writes dates/<page>.json: when each section of a notes page first appeared, and when it was last changed.
 
-    python3 scripts/update-dates.py            all pages with "dates: true" in the block at the top
+    python3 scripts/update-dates.py            all pages
     python3 scripts/update-dates.py sanyo      only this page
 
-A page with "dates: items" is one long list, like songs: there every line of the list gets the day it was added.
+A page without headings, or with "dates: items" at the top, is one long list, like songs: there every line of the list gets
+the day it was added. "dates: true" or "dates: items" shows the dates right away; on the other pages a click on the title does.
 
 It always writes dates/_pages.json too, for the timeline on /notes: when each page was made and edited. And
 dates/_places.json: for every day a page was edited, where in the page that was. js/place.js scrolls to it.
@@ -243,20 +244,27 @@ def places(page, days):
     return dict(sorted(out.items()))
 
 
-def wanted():
+def pages():
+    """Every page, and whether the dates are for the lines of its list or for its sections."""
     for f in sorted(glob.glob(f'{ROOT}/pages/*.md')):
-        m = re.match(r'---\r?\n(.*?)\r?\n---', open(f, encoding='utf8', errors='replace').read(), re.S)
+        with open(f, encoding='utf8', errors='replace') as file: text = file.read()
+        m = re.match(r'---\r?\n(.*?)\r?\n---\r?\n', text, re.S)
         kind = m and re.search(r'^dates:\s*(true|items)\s*$', m[1], re.M)
-        if kind: yield os.path.basename(f)[:-3], kind[1]
+        heads = any(name and not fence for _, name, fence in lines(text[m.end():] if m else text))
+        yield os.path.basename(f)[:-3], kind[1] if kind else 'true' if heads else 'items'
 
 
 if __name__ == '__main__':
     os.makedirs(f'{ROOT}/dates', exist_ok=True)
-    for page, kind in [w for w in wanted() if not sys.argv[1:] or w[0] in sys.argv[1:]]:
-        found = items(page) if kind == 'items' else dates(page)
-        with open(f'{ROOT}/dates/{page}.json', 'w', encoding='utf8') as f:
+    for page, kind in [w for w in pages() if not sys.argv[1:] or w[0] in sys.argv[1:]]:
+        found, file = items(page) if kind == 'items' else dates(page), f'{ROOT}/dates/{page}.json'
+        if not found:  # no headings and no list
+            if os.path.exists(file): os.remove(file)
+            continue
+        with open(file, 'w', encoding='utf8') as f:
             f.write('[\n' + ',\n'.join(json.dumps(e, ensure_ascii=False) for e in found) + '\n]\n')  # a line per section: small diffs
-        print(f'{page}: {len(found)} {"items" if kind == "items" else "sections"}')
+    for f in glob.glob(f'{ROOT}/dates/[!_]*.json'):  # of pages that are gone
+        if not os.path.exists(f'{ROOT}/pages/{os.path.basename(f)[:-5]}.md'): os.remove(f)
     found = all_pages()
     with open(f'{ROOT}/dates/_pages.json', 'w', encoding='utf8') as f:
         f.write('[\n' + ',\n'.join(json.dumps(e, ensure_ascii=False) for e in found) + '\n]\n')

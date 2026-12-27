@@ -1,0 +1,11 @@
+[
+{"key": "outputresultofdatabasequeryasjson", "title": "output result of database query as JSON", "at": "2023-11-02T14:23:14+01:00"},
+{"key": "set404pageinwebconfig", "title": "set 404 page in web.config", "at": "2023-01-20T23:30:07-08:00", "edited": "2023-03-02T12:15:54-08:00"},
+{"key": "installiiswithaspclassiconwindowsserver12", "title": "install IIS with ASP classic on Windows Server 12", "at": "2022-10-10T09:27:40+02:00", "edited": "2023-01-01T13:35:22-08:00"},
+{"key": "addsite", "title": "add site", "at": "2022-10-10T09:27:40+02:00", "edited": "2023-01-01T21:20:31+01:00"},
+{"key": "showerrors", "title": "show errors", "at": "2023-01-01T22:03:40+01:00"},
+{"key": "httperror4013unauthorized", "title": "HTTP Error 401.3 - Unauthorized", "at": "2023-01-01T21:54:20+01:00"},
+{"key": "asperroradodbconnectionerror800a0e7aprovidercannotbefounditmaynotbeproperlyinstalledalsoerrorcode126inodbcconnection", "title": "ASP Error: ADODB.Connection error '800a0e7a' Provider cannot be found. It may not be properly installed. Also error code 126 in ODBC connection.", "at": "2022-10-10T09:27:40+02:00"},
+{"key": "readrowsandfieldsfromaccessdatabase", "title": "read rows and fields from Access database", "at": "2023-01-01T13:24:37-08:00"},
+{"key": "responsebufferlimitexceeded", "title": "Response Buffer Limit Exceeded", "at": "2023-01-01T13:52:02-08:00"}
+]

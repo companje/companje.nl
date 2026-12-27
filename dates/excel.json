@@ -1,0 +1,9 @@
+[
+{"key": "matchindexwithstripnondigits", "title": "match / index (with strip non-digits)", "at": "2025-11-25T16:16:12+01:00"},
+{"key": "xlookup", "title": "xlookup", "at": "2024-08-15T13:03:25+02:00", "edited": "2024-11-12T11:09:57+01:00"},
+{"key": "serialcommunicationinexcel97", "title": "Serial Communication in Excel 97", "at": "2024-05-31T22:22:16+02:00"},
+{"key": "savepythondictasexcel97file", "title": "save python dict as Excel 97 file", "at": "2024-05-21T23:33:05+02:00", "edited": "2024-05-31T22:22:16+02:00"},
+{"key": "returnstruewhenanerroroccursorwhenb2isnot1higherthanb1", "title": "returns true, when an error occurs or when B2 is not 1 higher than B1", "at": "2024-04-10T01:42:41+02:00"},
+{"key": "bewerkhuidigecell", "title": "bewerk huidige cell", "at": "2024-04-09T13:28:46+02:00"},
+{"key": "freezerowsetrowasheader", "title": "freeze row / set row as header", "at": "2021-11-08T10:36:18+01:00"}
+]

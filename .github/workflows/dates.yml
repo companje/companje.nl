@@ -1,4 +1,4 @@
-# Keeps dates/*.json up to date: the date of every section on the notes pages with "dates: true".
+# Keeps dates/*.json up to date: the date of every section, or of every line on a page that is one list.
 name: Dates
 on:
   push:

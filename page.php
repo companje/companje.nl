@@ -54,8 +54,8 @@ include "header.php"
             <div class="card-body">
 
               <!--Title-->
-              <?php if ($search) { ?>
               <link href="/css/sections.css?v=<?=filemtime('css/sections.css')?>" rel="stylesheet">
+              <?php if ($search) { ?>
               <div class="sec-top">
                 <h1 class="card-title"><?=$title?></h1>
                 <div class="sec-search">
@@ -71,6 +71,7 @@ include "header.php"
 
               <?php if ($search) { ?><script src="/js/sections.js?v=<?=filemtime('js/sections.js')?>"></script><?php } ?>
 
+              <script src="/js/dates.js?v=<?=filemtime('js/dates.js')?>" data-page="<?=htmlspecialchars($page)?>"></script>
               <script src="/js/place.js?v=<?=filemtime('js/place.js')?>" data-page="<?=htmlspecialchars($page)?>"></script>
 
               <?php if (!empty($yaml['youtube'])) { ?>

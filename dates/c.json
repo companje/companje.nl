@@ -1,0 +1,14 @@
+[
+{"key": "passingvaluestomemberclasses", "title": "Passing values to member classes", "at": "2017-01-18T13:26:39+01:00", "edited": "2017-11-29T22:46:25+01:00"},
+{"key": "readwritestring", "title": "read & write string", "at": "2014-11-23T16:33:02+01:00", "edited": "2017-11-29T22:46:25+01:00"},
+{"key": "readcontentsofafile", "title": "read contents of a file", "at": "2014-11-23T16:33:02+01:00", "edited": "2017-11-29T22:46:25+01:00"},
+{"key": "joinvectortostring", "title": "join vector to string", "at": "2014-11-23T16:33:02+01:00", "edited": "2017-11-29T22:46:25+01:00"},
+{"key": "defaultlibwarningswithcodeblocksmingw", "title": "DEFAULTLIB  warnings with CodeBlocks/MinGW", "at": "2014-11-23T16:33:02+01:00", "edited": "2017-11-29T22:46:25+01:00"},
+{"key": "loopoverstdmap", "title": "loop over std::map", "at": "2014-11-23T16:33:02+01:00", "edited": "2017-11-29T22:46:25+01:00"},
+{"key": "goodgraphicsandmathstuff", "title": "good graphics and math stuff", "at": "2014-11-23T16:33:02+01:00"},
+{"key": "foreachmacrowithreferenceandsillyendfor", "title": "foreach macro with reference (and silly endfor)", "at": "2014-11-23T16:33:02+01:00", "edited": "2017-11-29T22:46:25+01:00"},
+{"key": "getpointerasareferencetotheobjectitspointingto", "title": "get pointer as a reference to the object it's pointing to", "at": "2014-11-23T16:33:02+01:00", "edited": "2017-11-29T22:46:25+01:00"},
+{"key": "goedeuitlegoverreferences", "title": "goede uitleg over references", "at": "2014-11-23T16:33:02+01:00"},
+{"key": "stdvector", "title": "std::vector", "at": "2014-11-23T16:33:02+01:00"},
+{"key": "interessanteoperatorcast", "title": "interessante operator cast", "at": "2014-11-23T16:33:02+01:00", "edited": "2017-11-29T22:46:25+01:00"}
+]

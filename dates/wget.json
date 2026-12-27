@@ -1,0 +1,14 @@
+[
+{"key": "dontreretrievefilesunlessnewerthanlocal", "title": "don't re-retrieve files unless newer than local", "at": "2023-02-08T15:50:00+01:00"},
+{"key": "downloadsiterecursive", "title": "download site recursive", "at": "2021-05-08T20:45:53+02:00"},
+{"key": "dontfollowredirectkeepconnectionopenteetofile", "title": "don't follow redirect, keep connection open, tee to file", "at": "2018-06-05T23:40:55+02:00", "edited": "2021-05-08T20:45:53+02:00"},
+{"key": "recursivedownloadimages", "title": "recursive download images", "at": "2018-05-28T16:04:46+02:00"},
+{"key": "outputtostdout", "title": "output to stdout", "at": "2018-02-06T20:04:42+01:00"},
+{"key": "outputfolderoutputdirectory", "title": "output folder / output directory", "at": "2022-08-24T15:48:11+02:00"},
+{"key": "wildcards", "title": "wildcards", "at": "2015-08-26T20:13:38+02:00", "edited": "2018-05-28T16:04:46+02:00"},
+{"key": "dontdownloadiffileexists", "title": "don't download if file exists", "at": "2014-11-26T18:36:01+01:00", "edited": "2018-05-28T16:04:46+02:00"},
+{"key": "downloadurlsfromfile", "title": "download url's from file", "at": "2014-11-23T16:33:20+01:00", "edited": "2017-11-29T23:09:20+01:00"},
+{"key": "downloadallfilesfromftpfolder", "title": "download all files from ftp folder", "at": "2014-11-23T16:33:20+01:00", "edited": "2017-11-29T23:09:20+01:00"},
+{"key": "recursiveripapageorsite", "title": "recursive rip a page or site", "at": "2014-11-23T16:33:20+01:00", "edited": "2018-01-04T11:29:20+01:00"},
+{"key": "basicauth", "title": "basic auth", "at": "2014-11-23T16:33:20+01:00", "edited": "2017-11-29T23:09:20+01:00"}
+]

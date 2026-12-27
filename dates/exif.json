@@ -1,0 +1,11 @@
+[
+{"key": "removeexifdatafromalljpgjpegandpnginfolder", "title": "remove exif data from all jpg, jpeg and png in folder", "at": "2026-12-26T10:31:27+01:00"},
+{"key": "setfilecreationdatefromexif", "title": "set file creation date from EXIF", "at": "2026-10-03T19:31:07+02:00"},
+{"key": "editdate", "title": "edit date", "at": "2025-12-30T09:31:43+01:00"},
+{"key": "exiftool", "title": "exiftool", "at": "2017-12-24T20:55:02+01:00"},
+{"key": "mediainfo", "title": "mediainfo", "at": "2017-12-24T20:55:02+01:00"},
+{"key": "exiftoolupdatefilemodifieddatebasedonexifdata", "title": "exiftool update filemodifieddate based on exif data", "at": "2017-12-25T00:37:54+01:00"},
+{"key": "exiftoolmovebasedondatefromexifdata", "title": "exiftool: move based on date from exif data", "at": "2017-12-25T01:11:42+01:00"},
+{"key": "copyexifdatafromonefiletoanother", "title": "copy exif data from one file to another", "at": "2017-12-25T01:50:01+01:00"},
+{"key": "prefixfilewithdate", "title": "prefix file with date", "at": "2017-12-26T22:09:54+01:00"}
+]

@@ -1,0 +1,5 @@
+[
+{"key": "rsyncwithremote", "title": "rsync with remote", "at": "2017-06-20T21:26:34+02:00"},
+{"key": "clonefolder", "title": "clone folder", "at": "2017-04-20T12:50:51+02:00", "edited": "2017-06-20T21:26:39+02:00"},
+{"key": "clonefolderandexcludegitfolder", "title": "clone folder and exclude git folder", "at": "2017-04-20T12:50:51+02:00", "edited": "2017-06-20T21:26:45+02:00"}
+]

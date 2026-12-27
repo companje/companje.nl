@@ -1,0 +1,8 @@
+[
+{"key": "gotoendoffile", "title": "goto end of file", "at": "2018-07-17T10:40:20+02:00"},
+{"key": "jumptolinenumber100", "title": "jump to line number 100", "at": "2018-07-17T10:40:56+02:00"},
+{"key": "gotobeginoffile", "title": "goto begin of file", "at": "2018-07-17T10:40:56+02:00"},
+{"key": "inserttextinfrontofcursor", "title": "insert text in front of cursor", "at": "2018-07-17T11:28:55+02:00"},
+{"key": "appendinserttextaftercursor", "title": "append/insert text after cursor", "at": "2018-07-17T11:28:55+02:00"},
+{"key": "editoverwritetext", "title": "edit (overwrite) text", "at": "2018-07-17T11:28:04+02:00"}
+]
