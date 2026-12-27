@@ -125,6 +125,9 @@ $('b-close').onclick = () => { if (document.documentElement.classList.contains('
 window.setFull = (on) => { document.documentElement.classList.toggle('full', on); bare(on); };
 
 // keyboard
+document.addEventListener('keydown', (e) => { // Cmd+E: edit the page about this disk, js/main.js of the site
+  if (framed && e.metaKey && !e.shiftKey && !e.altKey && !e.ctrlKey && e.code === 'KeyE' && window.parent.editPage) { e.preventDefault(); e.stopPropagation(); window.parent.editPage(); }
+}, true);
 monitor.addEventListener('keydown', (e) => { if (emu.running && emu.key(e)) e.preventDefault(); });
 monitor.addEventListener('click', focus);
 document.querySelectorAll('#keys [data-code]').forEach((b) => b.addEventListener('pointerdown', (e) => { e.preventDefault(); emu.sendCode(+b.dataset.code); }));

@@ -3,7 +3,7 @@
 // With a page pages/sanyo-disks-snake.md the popup shows that page next to the screen (page.php adds data-info).
 // With cmd/ctrl-click, or without JavaScript, the link still downloads the disk.
 (function () {
-  var open = null, DISK = /^\/(disks|downloads)\/.+\.(img|hfe)$/i;
+  var open = null, DISK = /^\/(disks|downloads)\/.+\.(img|hfe)$/i, DISK_END = /\.(img|hfe)$/i;
 
   function full(on) {
     if (!open || open.on === on) return;
@@ -56,6 +56,8 @@
     open = { link: from, frame: frame, popup: d, css: 'display:block;width:var(--w);border:0;', height: 'height:calc(var(--w) * .75 + 70px)', on: false };
     frame.style.cssText = open.css + open.height;
     d.append(frame); document.body.append(d);
+    d.dataset.page = info || 'sanyo-disks-' + decodeURIComponent(to.pathname.split('/').pop()).replace(DISK_END, ''); // for Cmd+E in main.js
+    d.dataset.start = '---\ntitle: ' + JSON.stringify(title) + '\n---\n![' + title + '](' + to.pathname.slice(1) + to.search + ')\n\n';
     if (info) about(d, info);
     d.addEventListener('click', function (e) { if (e.target === d) close(); });
     d.addEventListener('close', close);
@@ -65,7 +67,7 @@
   function about(d, page) { // the text of the page, without its header, search box and small screens
     var side = document.createElement('aside'), text = document.createElement('div');
     d.classList.add('with-info'); side.append(text); d.append(side);
-    text.className = 'emulator-info'; text.dataset.page = page; text.tabIndex = 0; text.setAttribute('aria-label', 'About this disk');
+    text.className = 'emulator-info'; text.tabIndex = 0; text.setAttribute('aria-label', 'About this disk');
     fetch('/' + encodeURIComponent(page)).then(function (r) { if (!r.ok) throw r.status; return r.text(); }).then(function (html) {
       var body = new DOMParser().parseFromString(html, 'text/html').querySelector('.card-body');
       body.querySelectorAll('script,link,.sec-search,[data-disk]').forEach(function (e) { e.remove(); });
@@ -98,7 +100,7 @@
     var b = document.createElement('button'), c = document.createElement('canvas'), label = document.createElement('span'), emu = null, visible = false, ready = null;
     b.type = 'button'; b.setAttribute('data-disk', address(img)); b.title = 'Open ' + name + ' in the emulator';
     b.style.cssText = 'display:inline-block;vertical-align:top;width:' + (img.getAttribute('width') || 240) + (/%$/.test(img.getAttribute('width')) ? '' : 'px') + ';max-width:100%;margin:0 8px 8px 0;padding:0;border:0;background:#111;color:#ccc;font:12px/1.8 Consolas,Monaco,monospace;cursor:pointer';
-    c.width = 1280; c.height = 1000; c.style.cssText = 'position:static;z-index:auto;display:block;width:100%;height:auto;aspect-ratio:4/3;background:#000;filter:brightness(1.35)';
+    c.width = 1280; c.height = 1000; c.style.cssText = 'position:static;z-index:auto;display:block;width:100%;height:auto;aspect-ratio:' + (img.getAttribute('height') ? parseFloat(img.getAttribute('width')) + '/' + parseFloat(img.getAttribute('height')) : '4/3') + ';background:#000;filter:brightness(1.35)';
     label.textContent = name;
     b.append(c, label); img.replaceWith(b);
     b.addEventListener('click', function () { popup(b, to, name, img.getAttribute('data-info')); });

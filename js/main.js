@@ -1,6 +1,8 @@
 // Cmd+E opens this page in the GitHub editor, at the line under the mouse.
 var mouse = null;
-document.addEventListener('mousemove', function (e) { mouse = { x: e.clientX, y: e.clientY }; }, { passive: true });
+['mousemove', 'mouseover'].forEach(function (t) { // mouseover: also when it goes into the emulator
+  document.addEventListener(t, function (e) { mouse = { x: e.clientX, y: e.clientY }; }, { passive: true });
+});
 
 // The line of the Markdown source (1 = first) that made what is at x,y on the screen; 0 = not found.
 function sourceLine(source, x, y) {
@@ -82,8 +84,14 @@ function sourceLine(source, x, y) {
 }
 
 function editPage() {
-  var page = window.location.pathname.replace(/\//g, '').replace(/\.html/g, ''), at = mouse, info = document.querySelector('.emulator-info');
-  if (info) page = info.dataset.page; // the emulator is open, with the page about the disk next to it
+  var page = window.location.pathname.replace(/\//g, '').replace(/\.html/g, ''), at = mouse, popup = document.querySelector('.emulator-popup');
+  if (popup) { // the emulator is open: the page about that disk
+    page = popup.dataset.page;
+    if (!popup.querySelector('.emulator-info')) { // there is none yet: a new file, with a first few lines
+      window.open('https://github.com/companje/companje.nl/new/master/pages?filename=' + encodeURIComponent(page + '.md') + '&value=' + encodeURIComponent(popup.dataset.start));
+      return;
+    }
+  }
   var url = 'https://github.com/companje/companje.nl/edit/master/pages/' + page + '.md';
   var tab = window.open('about:blank'); // open it now: after the fetch the browser would block it as a popup
   var go = function (line) { url += line ? '#L' + line : ''; if (tab) tab.location = url; else window.location = url; };
