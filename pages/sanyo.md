@@ -4,6 +4,7 @@ dates: true
 ---
 
 # Various experiments in my online Sanyo Emulator
+During Christmas 2026 I and Claude created an online Sanyo Emulator in Javascript. The emulator can boot .img and .hfe diskimages. Multiple instances can run at the same time as you can see in the gallery below. It can also boot flux copies of disks with copy protection such as Time Bandit.
 ![twister](disks/twister.img)
 ![city-flight](disks/city-flight.img)
 ![wolfram](disks/wolfram.img)
