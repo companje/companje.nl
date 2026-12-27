@@ -18,7 +18,7 @@ dates: true
 ![minibars](disks/minibars.img)
 ![elastic-columns](disks/elastic-columns.img)
 
-![Time Bandit by MichTron](disks/0125-Time-Bandit-by-MichTron.hfe?swap=bandit)
+![Time Bandit by MichTron](disks/0125-Time-Bandit-by-MichTron.hfe?swap=BANDIT)
 ![Mudpies by MichTron](disks/0127-Mudpies-by-MichTron.hfe?swap=mudpies)
 ![Demon Seed](disks/0262-Demon-Seed.hfe)
 ![Cashman-126](disks/0282-Cashman-126.hfe)
