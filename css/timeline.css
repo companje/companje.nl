@@ -1,0 +1,38 @@
+/* The timeline of all pages on /notes (timeline.php) */
+.tl-bar { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; margin: 1rem 0; }
+.tl-sort { display: flex; }
+.tl-sort button { font: inherit; font-size: .9rem; padding: .3rem .8rem; border: 1px solid #bbb; background: #fff; color: #212529; cursor: pointer; }
+.tl-sort button + button { border-left: 0; }
+.tl-sort button:first-child { border-radius: .25rem 0 0 .25rem; }
+.tl-sort button:last-child { border-radius: 0 .25rem .25rem 0; }
+.tl-sort button[aria-pressed="true"] { background: #212121; border-color: #212121; color: #fff; }
+#tl-n { flex: 1; font-size: .85rem; color: #666; }
+#tl-q { flex: 0 1 15rem; box-sizing: border-box; font: inherit; padding: .3rem .6rem; border: 1px solid #bbb; border-radius: .25rem; scroll-margin-top: 80px; }
+.tl-axis, .tl-row { display: grid; grid-template-columns: 1fr minmax(0, 55%); align-items: center; column-gap: 1rem; }
+.tl-axis { position: sticky; top: 56px; z-index: 2; background: #fff; border-bottom: 1px solid #ccc; }
+.tl-years { display: flex; }
+.tl-years i { flex: 1 1 0; min-width: 0; font-style: normal; font-size: .75rem; color: #666; }
+#tl-list h3 { margin: 0; padding: 1.1rem 0 .3rem; font-size: 1.25rem; font-weight: 500; }
+.tl-row { grid-template-columns: 4rem 1fr minmax(0, 55%); min-height: 1.75rem; color: inherit; }
+.tl-row[hidden] { display: none; }
+.tl-row:hover, .tl-row:focus-visible { background: #eef4fb; color: inherit; }
+.tl-date { font-size: .85rem; color: #666; white-space: nowrap; }
+.tl-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #0275d8; }
+.tl-track { position: relative; align-self: stretch; background: repeating-linear-gradient(to right, #e4e4e4 0 1px, transparent 1px calc(100% / var(--years))); }
+.tl-track b { position: absolute; top: calc(50% - 1px); height: 2px; background: #888; }
+.tl-track b.old { background: repeating-linear-gradient(to right, #888 0 4px, transparent 4px 7px); }
+.tl-track i { position: absolute; top: calc(50% - 2.5px); width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: #0275d8; }
+.tl-track b::before, .tl-track b::after { z-index: 1; content: ''; position: absolute; top: -3px; width: 8px; height: 8px; border-radius: 50%; box-sizing: border-box; }
+.tl-track b::before { left: -4px; border: 2px solid #888; background: #fff; } /* created */
+.tl-track b::after { right: -4px; background: #0275d8; } /* last edited */
+.tl-note { margin-top: 1.5rem; font-size: .85rem; color: #666; }
+@media (max-width: 767px) {
+  .tl-sort { flex: 1 1 100%; }
+  .tl-sort button { flex: 1 1 auto; padding: .3rem .4rem; }
+  .tl-axis, .tl-row { column-gap: .6rem; grid-template-columns: 1fr minmax(0, 38%); }
+  .tl-row { grid-template-columns: 3.4rem 1fr minmax(0, 38%); min-height: 2.2rem; }
+  .tl-years i:not(:nth-child(4n+1)) { visibility: hidden; }
+  .tl-years i { white-space: nowrap; overflow: visible; }
+  #tl-q { flex: 1 1 100%; }
+}
+.card-body .badge { white-space: normal; text-align: left; } /* long commit messages on a phone */

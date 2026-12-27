@@ -37,3 +37,22 @@ function dated_sections($html, $dates) {
   }
   return $out;
 }
+
+// For pages with "dates: items": the day a line of the list was added, as an attribute (css/sections.css shows it).
+function dated_items($html, $dates) {
+  $byKey = [];
+  foreach ((array)$dates as $d) $byKey[$d['key']][] = $d;
+  $last = null;
+  return preg_replace_callback('#<li>(.*?)(?=</li>|<ul>|<ol>)#s', function ($m) use (&$byKey, &$last) {
+    $key = section_key($m[1]);
+    if (empty($byKey[$key])) { $last = null; return $m[0]; }
+    $d = array_shift($byKey[$key]);
+    $day = $d['at'];
+    $text = (new DateTime($day))->format('j M Y');
+    $title = 'Added ' . (empty($d['older']) ? '' : 'on or before ') . $text;
+    if (!empty($d['older'])) $text = "≤ $text";
+    $same = $day === $last ? ' same' : ''; // only the first of a day shows it
+    $last = $day;
+    return '<li class="dated' . $same . '" data-date="' . $text . '" title="' . $title . '">' . $m[1];
+  }, $html);
+}

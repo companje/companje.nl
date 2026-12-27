@@ -4,13 +4,17 @@
     python3 scripts/update-dates.py            all pages with "dates: true" in the block at the top
     python3 scripts/update-dates.py sanyo      only this page
 
+A page with "dates: items" is one long list, like songs: there every line of the list gets the day it was added.
+
+It always writes dates/_pages.json too, for the timeline on /notes: when each page was made and edited.
+
 page.php reads the JSON, so nothing has to be worked out when somebody opens the page.
 After a push GitHub runs this script by itself: .github/workflows/dates.yml.
 
 A section is a heading with the text below it. It is followed back through every committed version of the page: by its
 heading, or by its text when the heading was changed. The dates come from Git, so text that is not committed has none yet.
 """
-import collections, datetime, functools, glob, html, json, os, re, subprocess, sys
+import collections, datetime, difflib, functools, glob, html, json, os, re, subprocess, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 when = datetime.datetime.fromisoformat
@@ -115,16 +119,78 @@ def dates(page):
     return result
 
 
+ITEM = re.compile(r'\s*[*+-]\s+(.*\S)')
+
+
+def items(page):
+    """For every line of the list: the day it was added. A line that was corrected or moved keeps its day."""
+    old, born, left = [], [], {}  # left: lines that were taken out, (when, the day they had)
+    versions_ = versions(page)
+    for _, date, text in versions_:
+        new = [norm(m[1]) for m in map(ITEM.match, text.split('\n')) if m]
+        days, gone, fresh = [None] * len(new), [], []
+        for tag, a, b, c, d in difflib.SequenceMatcher(None, old, new, autojunk=False).get_opcodes():
+            if tag == 'equal': days[c:d] = born[a:b]
+            else: gone += range(a, b); fresh += range(c, d)
+        for enough in (1, .75):  # first the lines that were moved, then the ones with a correction
+            for j in fresh:
+                if days[j]: continue
+                like = max(gone, key=lambda i: difflib.SequenceMatcher(None, old[i], new[j]).ratio(), default=None)
+                if like is not None and difflib.SequenceMatcher(None, old[like], new[j]).ratio() >= enough: days[j] = born[like]; gone.remove(like)
+        for i in gone: left[old[i]] = (date, born[i])
+        for j in fresh:  # taken out and put back within a week
+            if not days[j] and new[j] in left and when(date) - when(left[new[j]][0]) < datetime.timedelta(7): days[j] = left.pop(new[j])[1]
+        old, born = new, [d or date for d in days]
+    text = versions_[-1][2] if versions_ else ''
+    start = versions_[0][1][:10] if versions_ else ''  # what was there from the start can be older
+    return [{'key': key(m[1]), 'at': at[:10], **({'older': True} if at[:10] == start else {})} for m, at in zip((m for m in map(ITEM.match, text.split('\n')) if m), born)]
+
+
+def all_pages():
+    """When each page was made and the days it was edited. A commit that touches more than BULK pages is a move or a clean-up, not an edit."""
+    BULK, name = 15, re.compile(r'(?:(?:_pages|pages|2008-2011|2012-2015)/)?([^/]+)\.(?:md|txt)$')
+    log = git('-c', 'core.quotepath=off', '-c', 'diff.renameLimit=2000', 'log', '-M70%', '--name-status', '--format=@%aI').decode('utf8', 'replace')
+    now = {os.path.basename(f)[:-3]: None for f in glob.glob(f'{ROOT}/pages/*.md')}
+    called, info = {p: p for p in now}, {p: {} for p in now}  # the name a page had at that time -> its name now
+    for commit in log.split('@')[1:] if log.startswith('@') else []:
+        date, *rows = commit.strip().split('\n')
+        rows = [r.split('\t') for r in rows if '\t' in r]
+        hits = [(r[0], *(name.match(p) for p in r[1:])) for r in rows]
+        hits = [h for h in hits if h[-1]]
+        for kind, *m in hits:
+            page = called.get(m[-1][1])
+            if not page: continue
+            d = info[page]
+            if kind != 'D' and ('created' not in d or when(date) < when(d['created'])): d['created'] = date
+            if kind != 'D' and len(hits) <= BULK: d['commits'] = d.get('commits', 0) + 1
+            if kind[0] in 'MR' and kind != 'R100' and len(hits) <= BULK: d.setdefault('edits', set()).add(date[:10])
+            if kind[0] == 'R' and m[0] and m[0][1] not in called: called[m[0][1]] = page
+    out = []
+    for page, d in info.items():
+        if 'created' not in d: continue  # not committed yet
+        head = re.match(r'---\r?\n(.*?)\r?\n---', open(f'{ROOT}/pages/{page}.md', encoding='utf8', errors='replace').read(), re.S)
+        title = head and re.search(r'^title:\s*(.+?)\s*$', head[1], re.M)
+        created = d['created'][:10]
+        edits = sorted(e for e in d.get('edits', ()) if e > created)
+        out.append({'page': page, 'title': (title[1].strip(' "\'') if title else '') or page, 'created': created, 'edited': edits[-1] if edits else created, 'commits': d.get('commits', 1), 'edits': edits})
+    return sorted(out, key=lambda e: (e['edited'], e['created'], e['page']), reverse=True)
+
+
 def wanted():
     for f in sorted(glob.glob(f'{ROOT}/pages/*.md')):
         m = re.match(r'---\r?\n(.*?)\r?\n---', open(f, encoding='utf8', errors='replace').read(), re.S)
-        if m and re.search(r'^dates:\s*true\s*$', m[1], re.M): yield os.path.basename(f)[:-3]
+        kind = m and re.search(r'^dates:\s*(true|items)\s*$', m[1], re.M)
+        if kind: yield os.path.basename(f)[:-3], kind[1]
 
 
 if __name__ == '__main__':
     os.makedirs(f'{ROOT}/dates', exist_ok=True)
-    for page in sys.argv[1:] or wanted():
-        found = dates(page)
+    for page, kind in [w for w in wanted() if not sys.argv[1:] or w[0] in sys.argv[1:]]:
+        found = items(page) if kind == 'items' else dates(page)
         with open(f'{ROOT}/dates/{page}.json', 'w', encoding='utf8') as f:
             f.write('[\n' + ',\n'.join(json.dumps(e, ensure_ascii=False) for e in found) + '\n]\n')  # a line per section: small diffs
-        print(f'{page}: {len(found)} sections')
+        print(f'{page}: {len(found)} {"items" if kind == "items" else "sections"}')
+    found = all_pages()
+    with open(f'{ROOT}/dates/_pages.json', 'w', encoding='utf8') as f:
+        f.write('[\n' + ',\n'.join(json.dumps(e, ensure_ascii=False) for e in found) + '\n]\n')
+    print(f'{len(found)} pages')

@@ -32,12 +32,7 @@ foreach($json as $row) {
     <?php
 }
 ?>
-              <h2>All pages</h2>
-                <?php
-                foreach (glob("pages/*.md") as $p) {
-                  $pg = preg_replace("/pages\/(.*).md/",'$1',$p)
-                  ?><span class="badge"><a href="<?=$pg?>"><?=$pg?></a></span>
-                <?php } ?>
+              <?php include "timeline.php" ?>
 
             </div>
 

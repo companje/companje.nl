@@ -1,0 +1,13 @@
+/* Pages with "youtube: true": the lines of the list and the small window with the video (js/youtube.js) */
+.song { color: inherit; }
+.song:hover, .song.playing { color: #0275d8; }
+.song.playing { font-weight: 500; }
+.yt { position: fixed; inset: auto 16px 16px auto; z-index: 1500; width: min(420px, calc(100vw - 32px)); margin: 0; padding: 0; border: 0; border-radius: 6px; overflow: hidden; background: #111; color: #fff; box-shadow: 0 8px 30px rgba(0,0,0,.5); }
+.yt-bar { display: flex; align-items: center; gap: 10px; padding: 6px 6px 6px 12px; background: #212121; font-size: .9rem; }
+.yt-bar strong { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
+.yt-bar a { color: #bbb; }
+.yt-bar button { padding: 4px 11px; border: 0; border-radius: 4px; background: #444; color: #fff; font: inherit; cursor: pointer; }
+.yt-video { aspect-ratio: 16 / 9; }
+.yt-video iframe { display: block; width: 100%; height: 100%; border: 0; }
+.yt-text { margin: 0 !important; padding: 8px 12px; font-size: .9rem; }
+.yt-text[hidden] { display: none; }

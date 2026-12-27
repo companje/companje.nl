@@ -1,5 +1,7 @@
 ---
 title: Songs
+dates: items
+youtube: true
 layout: default
 ---
 

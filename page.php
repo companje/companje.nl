@@ -31,7 +31,8 @@ $html = preg_replace_callback('#data-disk="[^"?]*/([^"/?]+)\.(?:img|hfe)[^"]*"#i
 $dated = !empty($yaml['dates']) && is_file("dates/$page.json");
 if ($dated) {
   include "sections.php";
-  $html = dated_sections($html, json_decode(file_get_contents("dates/$page.json"), true));
+  $dates = json_decode(file_get_contents("dates/$page.json"), true);
+  $html = $yaml['dates'] === 'items' ? dated_items($html, $dates) : dated_sections($html, $dates);
 }
 
 include "header.php" 
@@ -66,6 +67,11 @@ include "header.php"
               <?=$html?>
 
               <?php if ($dated) { ?><script src="/js/sections.js?v=<?=filemtime('js/sections.js')?>"></script><?php } ?>
+
+              <?php if (!empty($yaml['youtube'])) { ?>
+              <link href="/css/youtube.css?v=<?=filemtime('css/youtube.css')?>" rel="stylesheet">
+              <script src="/js/youtube.js?v=<?=filemtime('js/youtube.js')?>" data-page="<?=htmlspecialchars($page)?>"></script>
+              <?php } ?>
 
             </div>
 

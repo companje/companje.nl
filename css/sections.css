@@ -22,3 +22,10 @@
   .sec-when { margin-top: 0; text-align: left; }
   .sec-when small { display: inline; margin-left: .6rem; }
 }
+/* "dates: items": one list, with the day a line was added on the right */
+.dated { position: relative; padding-right: 7rem; }
+.dated[hidden] { display: none; }
+.dated::after { content: attr(data-date); position: absolute; right: 0; top: 0; font-size: .9rem; color: #666; white-space: nowrap; }
+.dated.same::after { content: none; }
+.dated:hover::after, .searching .dated.same::after { content: attr(data-date); }
+.dated:not(.same) { border-top: 1px solid #e4e4e4; }
