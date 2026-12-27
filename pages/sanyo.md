@@ -11,9 +11,10 @@ During Christmas 2026 I and Claude created an online Sanyo Emulator in Javascrip
 ![mind-spin](disks/mind-spin.img)
 ![size-illusion](disks/size-illusion.img)
 ![tunnel-pages](disks/tunnel-pages.img)
-![verlet](disks/verlet.img)
 ![kav1bit](disks/kav1bit.img)
+![verlet](disks/verlet.img)
 
+# Glitches
 ![bars-mooi](disks/bars-mooi.img)
 ![bars-rgb](disks/bars-rgb.img)
 ![minibars](disks/minibars.img)
