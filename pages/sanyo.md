@@ -18,6 +18,11 @@ dates: true
 ![minibars](disks/minibars.img)
 ![elastic-columns](disks/elastic-columns.img)
 
+![Time Bandit by MichTron](disks/0125 Time Bandit by MichTron.hfe)
+![Mudpies by MichTron](disks/0127 Mudpies by MichTron.hfe)
+![Demon Seed](disks/0262 Demon Seed.hfe)
+![Cashman-126](disks/0282 Cashman-126.hfe)
+
 # Verhouzer's Rhythm converted to 1-bit Happy Hardcore on a Sanyo MBC-555
 A happy hardcore version of "Verhouzer's Rhythm" by Kav Verhouzer (Kav Verhouzer - Verhouzer's Rhythm), played by a Sanyo MBC-555: an MS-DOS computer with an 8088 at 3.58 MHz and no sound chip. The speaker hangs off a single bit that is either high or low. There is no volume control, only frequency and duty cycle.
 
