@@ -12,12 +12,18 @@ During Christmas 2026 I and Claude created an online Sanyo Emulator in Javascrip
 ![size-illusion](disks/size-illusion.img)
 ![tunnel-pages](disks/tunnel-pages.img)
 ![verlet](disks/verlet.img)
-![bubble-universe](disks/bubble-universe.img)
+![kav1bit](disks/kav1bit.img)
 
 ![bars-mooi](disks/bars-mooi.img)
 ![bars-rgb](disks/bars-rgb.img)
 ![minibars](disks/minibars.img)
 ![elastic-columns](disks/elastic-columns.img)
+
+# More
+![bubble-universe](disks/bubble-universe.img)
+![snake](disks/snake.img)
+![demo collection](disks/demo-collection.img)
+![plasma](disks/plastma.img)
 
 # Games by Michtron
 ![Time Bandit by MichTron](disks/0125-Time-Bandit-by-MichTron.hfe?swap=BANDIT)
