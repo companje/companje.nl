@@ -51,6 +51,10 @@
         </li>
 
         <li class="nav-item">
+          <a class="nav-link waves-effect" href="/sanyo">Sanyo MBC-555</a>
+        </li>
+
+        <li class="nav-item">
           <a class="nav-link waves-effect" href="/contact">Contact</a>
         </li>
       </ul>
