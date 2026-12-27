@@ -1,7 +1,7 @@
-// The filter on notes pages with a date per section: shows the sections that have all the words.
+// The filter on notes pages with a date per section, or with "search: true": shows the sections that have all the words.
 (function () {
   var q = document.getElementById('sec-q'), count = document.getElementById('sec-n');
-  var all = Array.prototype.map.call(document.querySelectorAll('.sec, .dated'), function (el) { return { el: el, text: (el.textContent + ' ' + (el.dataset.date || '')).toLowerCase() }; });
+  var all = Array.prototype.map.call(document.querySelectorAll('.sec, .dated, .item'), function (el) { return { el: el, text: (el.textContent + ' ' + (el.dataset.date || '')).toLowerCase() }; });
   function filter() {
     var words = q.value.toLowerCase().split(/\s+/).filter(Boolean), n = 0;
     all.forEach(function (s) {

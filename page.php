@@ -35,6 +35,9 @@ if ($dated) {
   $html = $yaml['dates'] === 'items' ? dated_items($html, $dates) : dated_sections($html, $dates);
 }
 
+$search = $dated || !empty($yaml['search']); // "search: true": the search box on a list without dates
+if ($search && !$dated) $html = str_replace('<li>', '<li class="item">', $html);
+
 include "header.php" 
 ?>
 
@@ -51,7 +54,7 @@ include "header.php"
             <div class="card-body">
 
               <!--Title-->
-              <?php if ($dated) { ?>
+              <?php if ($search) { ?>
               <link href="/css/sections.css?v=<?=filemtime('css/sections.css')?>" rel="stylesheet">
               <div class="sec-top">
                 <h1 class="card-title"><?=$title?></h1>
@@ -66,7 +69,9 @@ include "header.php"
 
               <?=$html?>
 
-              <?php if ($dated) { ?><script src="/js/sections.js?v=<?=filemtime('js/sections.js')?>"></script><?php } ?>
+              <?php if ($search) { ?><script src="/js/sections.js?v=<?=filemtime('js/sections.js')?>"></script><?php } ?>
+
+              <script src="/js/place.js?v=<?=filemtime('js/place.js')?>" data-page="<?=htmlspecialchars($page)?>"></script>
 
               <?php if (!empty($yaml['youtube'])) { ?>
               <link href="/css/youtube.css?v=<?=filemtime('css/youtube.css')?>" rel="stylesheet">

@@ -26,7 +26,7 @@ $place = function ($day) use ($first, $last) { // 0..100 %
   <span id="tl-n" role="status"></span>
   <input type="search" id="tl-q" placeholder="Search..." aria-label="Search the pages" autocomplete="off">
 </div>
-<div id="tl" style="--years:<?=$last - $first?>">
+<div id="tl" data-first="<?=$first?>" data-last="<?=$last?>" style="--years:<?=$last - $first?>">
   <div class="tl-axis" aria-hidden="true"><span></span><span class="tl-years"><?php for ($y = $first; $y < $last; $y++) { ?><i>'<?=substr($y, 2)?></i><?php } ?></span></div>
   <div id="tl-list">
 <?php foreach ($list as $e) {
@@ -38,7 +38,7 @@ $place = function ($day) use ($first, $last) { // 0..100 %
   $commits = isset($e['commits']) ? $e['commits'] : 0;
   $text = 'Created ' . ($old ? 'on or before ' : '') . date('j M Y', strtotime($e['created'])) . ', last edited ' . date('j M Y', strtotime($e['edited'])) . ($days > 1 ? ", edited on $days days" : '') . ", $commits commit" . ($commits === 1 ? '' : 's');
 ?>
-    <a class="tl-row" href="/<?=htmlspecialchars($e['page'])?>" title="<?=$text?>" data-page="<?=htmlspecialchars($e['page'])?>" data-created="<?=$e['created']?>" data-edited="<?=$e['edited']?>" data-commits="<?=$commits?>">
+    <a class="tl-row" href="/<?=htmlspecialchars($e['page'])?>" title="<?=$text?>" data-page="<?=htmlspecialchars($e['page'])?>" data-created="<?=$e['created']?>" data-edited="<?=$e['edited']?>" data-commits="<?=$commits?>" data-days="<?=isset($e['edits']) ? implode(' ', $e['edits']) : ''?>">
       <span class="tl-date"><?=date('j M', strtotime($e['edited']))?></span>
       <span class="tl-title"><?=htmlspecialchars($e['title'])?></span>
       <span class="tl-track"><b<?=$old ? ' class="old"' : ''?> style="left:<?=$a?>%;width:<?=max(0, $z - $a)?>%"></b><?php foreach ($dots as $x => $_) { ?><i style="left:<?=$x?>%"></i><?php } ?></span>
@@ -46,5 +46,5 @@ $place = function ($day) use ($first, $last) { // 0..100 %
 <?php } ?>
   </div>
 </div>
-<p class="tl-note">A line runs from the day a page was made to the day it was last edited, with a dot for every day it was edited in between. Clean-ups that touched many pages at once do not count as an edit or a commit. There is no history between May 2011 and 23 November 2014, so pages from that day (dashed line) can be older.</p>
+<p class="tl-note">A line runs from the day a page was made to the day it was last edited, with a dot for every day it was edited in between. Click on a dot or the line to go to what was edited then. Clean-ups that touched many pages at once do not count as an edit or a commit. There is no history between May 2011 and 23 November 2014, so pages from that day (dashed line) can be older.</p>
 <script src="/js/timeline.js?v=<?=filemtime('js/timeline.js')?>"></script>

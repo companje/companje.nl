@@ -6,7 +6,8 @@
 
 A page with "dates: items" is one long list, like songs: there every line of the list gets the day it was added.
 
-It always writes dates/_pages.json too, for the timeline on /notes: when each page was made and edited.
+It always writes dates/_pages.json too, for the timeline on /notes: when each page was made and edited. And
+dates/_places.json: for every day a page was edited, where in the page that was. js/place.js scrolls to it.
 
 page.php reads the JSON, so nothing has to be worked out when somebody opens the page.
 After a push GitHub runs this script by itself: .github/workflows/dates.yml.
@@ -38,13 +39,20 @@ def key(title):
     return re.sub(r'[^a-z0-9]+', '', t.lower())
 
 
-def versions(page):
-    """All versions of the page, oldest first: (commit, date, text)."""
-    paths = [f'{page}.txt', f'{page}.md', f'_pages/{page}.md', f'pages/{page}.md']  # where the notes were over the years
-    found, cur = [], None
-    for line in git('-c', 'core.quotepath=off', 'log', '--name-status', '--no-renames', '--diff-filter=AM', '--format=@%H %aI', '--', *paths).decode().splitlines():
+@functools.lru_cache(None)
+def history():
+    """file -> the commits that added or changed it: (commit, date). Asked for once, that is much faster than for every page."""
+    found, cur = {}, None
+    for line in git('-c', 'core.quotepath=off', 'log', '--name-status', '--no-renames', '--diff-filter=AM', '--format=@%H %aI', '--', '*.md', '*.txt').decode('utf8', 'replace').splitlines():
         if line.startswith('@'): cur = line[1:].split()
-        elif line.strip(): found.append((*cur, line.split('\t')[1]))
+        elif line.strip(): found.setdefault(line.split('\t')[1], []).append(cur)
+    return found
+
+
+def versions(page, paths=None):
+    """All versions of the page, oldest first: (commit, date, text)."""
+    paths = paths or [f'{page}.txt', f'{page}.md', f'_pages/{page}.md', f'pages/{page}.md']  # where the notes were over the years
+    found = [(*c, p) for p in paths for c in history().get(p, ())]
     found.sort(key=lambda c: when(c[1]))
     raw, pos, out = git('cat-file', '--batch', data=''.join(f'{c}:{p}\n' for c, _, p in found).encode()), 0, []
     for commit, date, _ in found:
@@ -161,6 +169,7 @@ def all_pages():
             page = called.get(m[-1][1])
             if not page: continue
             d = info[page]
+            d.setdefault('paths', set()).update(x.string for x in m if x)
             if kind != 'D' and ('created' not in d or when(date) < when(d['created'])): d['created'] = date
             if kind != 'D' and len(hits) <= BULK: d['commits'] = d.get('commits', 0) + 1
             if kind[0] in 'MR' and kind != 'R100' and len(hits) <= BULK: d.setdefault('edits', set()).add(date[:10])
@@ -173,7 +182,65 @@ def all_pages():
         created = d['created'][:10]
         edits = sorted(e for e in d.get('edits', ()) if e > created)
         out.append({'page': page, 'title': (title[1].strip(' "\'') if title else '') or page, 'created': created, 'edited': edits[-1] if edits else created, 'commits': d.get('commits', 1), 'edits': edits})
+        PATHS[page] = sorted(d['paths'])
     return sorted(out, key=lambda e: (e['edited'], e['created'], e['page']), reverse=True)
+
+
+PATHS = {}  # page -> all the files it has been
+
+
+def marks(text):
+    """For every line what js/place.js can look for: the start of its visible text, or @ and the address of a picture. '' = nothing."""
+    out, body = [], not text.startswith('---')
+    for i, (line, name, fence) in enumerate(lines(text)):
+        if not body: body = i > 0 and line.strip() == '---'; out.append(''); continue
+        mark = re.sub(r'[^a-z0-9]+', '', line.lower()) if fence else key(line)
+        if re.match(r'\s*```', line): mark = ''
+        address = re.search(r'!\[[^\]]*\]\(\s*<?([^\s)>]+)|\bsrc=["\']([^"\']+)', line)
+        out.append(mark[:48] if len(mark) > 3 else '@' + (address[1] or address[2]) if address else '')
+    return out
+
+
+def changes(old, new):
+    """The opcodes of difflib, but faster: most edits touch a small part of the page."""
+    n = min(len(old), len(new)); a = next((i for i in range(n) if old[i] != new[i]), n)
+    z = next((i for i in range(n - a) if old[-1 - i] != new[-1 - i]), n - a)
+    ops = difflib.SequenceMatcher(None, old[a:len(old) - z], new[a:len(new) - z], autojunk=False).get_opcodes()
+    return [('equal', 0, a, 0, a), *((t, *(i + a for i in r)) for t, *r in ops), ('equal', len(old) - z, len(old), len(new) - z, len(new))]
+
+
+def places(page, days):
+    """For every day in days: [the line to go to, the heading above it]. When the text of that day is gone: where it was."""
+    all_ = versions(page, PATHS[page])
+    keep = [i for i, v in enumerate(all_) if i + 1 == len(all_) or all_[i + 1][1][:10] != v[1][:10]]  # the last one of each day
+    days_, texts = [all_[i][1][:10] for i in keep], [all_[i][2].split('\n') for i in keep]
+    if not texts: return {}
+    last, mark, head, heads = texts[-1], marks('\n'.join(texts[-1])), '', []
+    for line, name, fence in lines('\n'.join(last)):
+        if name and not fence: head = key(line.strip().strip('#= '))[:48]
+        heads.append(head)
+    at = {}  # a line of text -> where it is now, when it is there once
+    for i, l in enumerate(last): at[norm(l)] = None if norm(l) in at else i
+    out, now = {}, list(range(len(last) + 1))  # now: for every line of version k + 1 the line it is today
+    for k in range(len(texts) - 2, -1, -1):
+        old, new = [[l.rstrip() for l in t] for t in texts[k:k + 2]]
+        ops = changes(old, new)
+        if days_[k + 1] in days:
+            best = (-1, 0)
+            for tag, a, b, c, d in ops:
+                if tag == 'equal': continue
+                run = [(j, at.get(norm(new[j]))) for j in range(c, d) if len(norm(new[j])) > 3]
+                there = [i for j, i in run if i is not None and mark[i]]
+                size = sum(len(new[j]) for j, i in run if i is not None and mark[i])  # the change with the most text that is still there
+                if size > best[0]: best = (size, there[0] if there else now[c])
+            i = min(best[1], len(last) - 1)
+            j = next((j for j in [*range(i, -1, -1), *range(i, len(last))] if mark[j]), None)
+            if j is not None: out[days_[k + 1]] = [mark[j], heads[j]]
+        was = [0] * len(old) + [now[-1]]
+        for tag, a, b, c, d in ops:
+            for i in range(a, b): was[i] = now[min(c + i - a, d - 1 if d > c else c)]
+        now = was
+    return dict(sorted(out.items()))
 
 
 def wanted():
@@ -193,4 +260,7 @@ if __name__ == '__main__':
     found = all_pages()
     with open(f'{ROOT}/dates/_pages.json', 'w', encoding='utf8') as f:
         f.write('[\n' + ',\n'.join(json.dumps(e, ensure_ascii=False) for e in found) + '\n]\n')
+    with open(f'{ROOT}/dates/_places.json', 'w', encoding='utf8') as f:
+        rows = [(e['page'], places(e['page'], set(e['edits']))) for e in sorted(found, key=lambda e: e['page']) if e['edits']]
+        f.write('{\n' + ',\n'.join(f'{json.dumps(p)}: {json.dumps(d, ensure_ascii=False)}' for p, d in rows if d) + '\n}\n')
     print(f'{len(found)} pages')

@@ -25,6 +25,7 @@
 .tl-track b::before, .tl-track b::after { z-index: 1; content: ''; position: absolute; top: -3px; width: 8px; height: 8px; border-radius: 50%; box-sizing: border-box; }
 .tl-track b::before { left: -4px; border: 2px solid #888; background: #fff; } /* created */
 .tl-track b::after { right: -4px; background: #0275d8; } /* last edited */
+.tl-track u { position: absolute; z-index: 2; top: calc(50% - 7px); width: 14px; height: 14px; margin-left: -7px; box-sizing: border-box; border: 2px solid #0275d8; border-radius: 50%; } /* the day a click goes to */
 .tl-note { margin-top: 1.5rem; font-size: .85rem; color: #666; }
 @media (max-width: 767px) {
   .tl-sort { flex: 1 1 100%; }

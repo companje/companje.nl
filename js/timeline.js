@@ -33,6 +33,28 @@
       draw();
     });
   });
+  // On the line of a page: the link goes to what was edited on the nearest day (js/place.js scrolls to it)
+  var tl = document.getElementById('tl'), first = +tl.dataset.first, years = tl.dataset.last - first, near = document.createElement('u'), row = null;
+  function place(day) { // 0..1, like timeline.php
+    var y = +day.slice(0, 4);
+    return (y + (Date.UTC(y, day.slice(5, 7) - 1, day.slice(8)) - Date.UTC(y, 0, 1)) / 864e5 / 366 - first) / years;
+  }
+  function off() { if (row) { row.href = '/' + row.dataset.page; row.title = row.dataset.title; near.remove(); row = null; } }
+  function aim(e) {
+    var track = e.target.closest('.tl-track');
+    if (!track || (e.type === 'click' && !e.detail)) return off(); // detail 0: the Enter key
+    var el = track.parentElement, box = track.getBoundingClientRect(), x = (e.clientX - box.left) / box.width;
+    if (row !== el) { off(); row = el; row.dataset.title = row.title; track.append(near); }
+    var day = [el.dataset.created].concat(el.dataset.days.split(' ').filter(Boolean)).reduce(function (a, b) { return Math.abs(place(b) - x) <= Math.abs(place(a) - x) ? b : a; });
+    var made = day === el.dataset.created, d = day.split('-');
+    el.href = '/' + el.dataset.page + (made ? '' : '#edit-' + day);
+    el.title = (made ? 'Created ' : 'Edited ') + +d[2] + ' ' + months[d[1] - 1] + ' ' + d[0];
+    near.style.left = place(day) * 100 + '%';
+  }
+  list.addEventListener('mousemove', aim);
+  list.addEventListener('click', aim);
+  list.addEventListener('mouseleave', off);
+
   q.addEventListener('input', draw);
   q.addEventListener('keydown', function (e) { e.stopPropagation(); }); // main.js would swallow the '/'
   document.addEventListener('keydown', function (e) { // '/' goes to the search box

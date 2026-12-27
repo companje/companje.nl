@@ -1,6 +1,6 @@
 ---
 title: Songs
-dates: items
+search: true
 youtube: true
 layout: default
 ---
