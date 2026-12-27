@@ -70,12 +70,12 @@ $('#eStop').click(function() {
 
 ## WebSocket
 you can communicate using a websocket:
-<script>
+```js
 var ws = new WebSocket('ws://192.168.1.74:81');
 ws.onopen = function () {
   ws.send("G28");
 }
-</script>
+```
 
 # Machine / firmware info and config
 (the display shows: V35.115.2) 
