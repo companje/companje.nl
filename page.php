@@ -22,6 +22,11 @@ $html = preg_replace('#<h1([^>]*)>(.*)</h1>#m','<h2$1>$2</h2>', $html); //h1 to 
 
 // ![name](/disks/name.img) is a small emulator screen (js/emulator.js): keep the browser from loading the disk as a picture
 $html = preg_replace('#(<img\b[^>]*?)\ssrc="(/?(?:disks|downloads)/[^"]+\.(?:img|hfe)(?:\?[^"]*)?)"#i', '$1 data-disk="$2"', $html);
+// disks/name.img with a page pages/sanyo-disks-name.md: the emulator shows that page next to the screen
+$html = preg_replace_callback('#data-disk="[^"?]*/([^"/?]+)\.(?:img|hfe)[^"]*"#i', function ($m) use ($pages) {
+  $info = 'sanyo-disks-' . rawurldecode(html_entity_decode($m[1]));
+  return $m[0] . (in_array("pages/$info.md", $pages) ? ' data-info="' . htmlspecialchars($info) . '"' : '');
+}, $html);
 
 $dated = !empty($yaml['dates']) && is_file("dates/$page.json");
 if ($dated) {

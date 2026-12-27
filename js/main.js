@@ -4,7 +4,7 @@ document.addEventListener('mousemove', function (e) { mouse = { x: e.clientX, y:
 
 // The line of the Markdown source (1 = first) that made what is at x,y on the screen; 0 = not found.
 function sourceLine(source, x, y) {
-  var root = document.querySelector('.card-body'), el = document.elementFromPoint(x, y);
+  var root = document.querySelector('.emulator-info') || document.querySelector('.card-body'), el = document.elementFromPoint(x, y);
   if (!root || !el || !root.contains(el)) return 0;
 
   var caret = document.caretPositionFromPoint ? document.caretPositionFromPoint(x, y) : null, range = null;
@@ -82,7 +82,8 @@ function sourceLine(source, x, y) {
 }
 
 function editPage() {
-  var page = window.location.pathname.replace(/\//g, '').replace(/\.html/g, ''), at = mouse;
+  var page = window.location.pathname.replace(/\//g, '').replace(/\.html/g, ''), at = mouse, info = document.querySelector('.emulator-info');
+  if (info) page = info.dataset.page; // the emulator is open, with the page about the disk next to it
   var url = 'https://github.com/companje/companje.nl/edit/master/pages/' + page + '.md';
   var tab = window.open('about:blank'); // open it now: after the fetch the browser would block it as a popup
   var go = function (line) { url += line ? '#L' + line : ''; if (tab) tab.location = url; else window.location = url; };

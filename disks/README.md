@@ -7,7 +7,7 @@ Link to a disk in a note, and it opens in the emulator on the page:
     [Run SNAKE](/disks/snake.img)
     [MS-DOS 2.11](/disks/msdos211.img)
 
-Written as an image it is a small running screen; several next to each other is fine. A click opens the emulator:
+Written as an image it is a small running screen; several next to each other is fine. A click opens the emulator in a popup over the page:
 
     ![SNAKE](/disks/snake.img)
     <img src="/disks/snake.img" alt="SNAKE" width="320">
@@ -16,5 +16,6 @@ Written as an image it is a small running screen; several next to each other is 
   - `/disks/game.img?run=GAME`: the disk in drive B:, then types `GAME`.
   - `/disks/game.img?basic=GAME`: the disk in drive B:, then runs `GAME.BAS` in BASIC.
   - `/downloads/0001_TimeBandit_Sanyo_MBC55x.hfe?swap=BANDIT`: the disk in drive A: instead of MS-DOS, then types `BANDIT`.
+- Text about a disk goes in `pages/sanyo-disks-<name>.md`, with the name of the disk without `.img` or `.hfe`: `pages/sanyo-disks-snake.md` for `snake.img`. The popup shows it next to the screen.
 - Use names without spaces. Upload a file with the same name to replace a disk.
 - `msdos211.img` is my disk 0088 with five unreadable sectors of `IO.SYS` and `MSDOS.SYS` replaced by those of another MS-DOS 2.11 disk.
