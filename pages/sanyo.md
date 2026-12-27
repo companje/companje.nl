@@ -20,7 +20,7 @@ During Christmas 2026 I and Claude created an online Sanyo Emulator in Javascrip
 ![minibars](disks/minibars.img)
 ![elastic-columns](disks/elastic-columns.img)
 
-# More
+# More experiments
 ![bubble-universe](disks/bubble-universe.img)
 ![snake](disks/snake.img)
 ![demo collection](disks/demo-collection.img)
