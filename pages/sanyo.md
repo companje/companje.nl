@@ -19,6 +19,7 @@ During Christmas 2026 I and Claude created an online Sanyo Emulator in Javascrip
 ![minibars](disks/minibars.img)
 ![elastic-columns](disks/elastic-columns.img)
 
+# Games by Michtron
 ![Time Bandit by MichTron](disks/0125-Time-Bandit-by-MichTron.hfe?swap=BANDIT)
 ![Mudpies by MichTron](disks/0127-Mudpies-by-MichTron.hfe?swap=mudpies)
 ![Demon Seed](disks/0262-Demon-Seed.hfe)
