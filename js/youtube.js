@@ -1,8 +1,9 @@
 // For pages with "youtube: true" at the top, like songs: a click on a line plays it from YouTube in a small window in the
-// corner. The page stays usable; another line replaces the video. youtube.php does the searching.
+// corner. The page stays usable: a click on another line puts it in the queue below the video. youtube.php does the searching.
 // With cmd/ctrl-click, or when nothing is found, the line opens the search results on YouTube.
 (function () {
-  var page = document.currentScript.dataset.page, box = null, player = null, turn = 0, api = null, current = null;
+  var page = document.currentScript.dataset.page, box = null, player = null, api = null;
+  var now = null, queue = [], busy = false, timer = 0; // a song: { a: its link, text, ids: a promise, list, n }; busy: now is playing, paused or loading
   function search(text) { return 'https://www.youtube.com/results?search_query=' + encodeURIComponent(text); }
   function key(text) { return text.toLowerCase().replace(/[^a-z0-9]+/g, ''); } // section_key() in sections.php
 
@@ -13,7 +14,7 @@
     a.className = 'song'; a.href = search(text); a.append.apply(a, Array.from(line.childNodes)); line.append(a);
     a.addEventListener('click', function (e) {
       if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-      e.preventDefault(); play(a, text);
+      e.preventDefault(); add({ a: a, text: text });
     });
   });
 
@@ -23,49 +24,83 @@
       var s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; s.onerror = function () { api = null; no(); }; document.head.append(s);
     });
   }
-  function close() {
-    turn++;
-    if (player) { player.destroy(); player = null; }
-    if (box) { box.close(); box.remove(); box = null; }
-    if (current) { current.classList.remove('playing'); current = null; }
+  function find(song) { // the videos for a song; asked for once, so that the next one starts without waiting
+    return song.ids = song.ids || fetch('/youtube.php?page=' + encodeURIComponent(page) + '&song=' + key(song.text)).then(function (r) { return r.json(); }).then(function (r) { return r.ids; }).catch(function () { return []; });
   }
+  function $(sel) { return box.querySelector(sel); }
   function open() {
-    box = document.createElement('dialog'); box.className = 'yt'; box.setAttribute('aria-label', 'YouTube');
-    box.innerHTML = '<div class="yt-bar"><strong></strong><a target="_blank" rel="noopener">YouTube</a><button type="button" aria-label="Close">✕</button></div><div class="yt-video"></div><p class="yt-text" role="status"></p>';
-    box.querySelector('button').onclick = close;
+    box = document.createElement('dialog'); box.className = 'yt'; box.setAttribute('aria-label', 'YouTube player');
+    box.innerHTML = '<div class="yt-bar"><strong></strong><a target="_blank" rel="noopener">YouTube</a><button type="button" class="yt-next" title="Next song">Next</button><button type="button" class="yt-close" aria-label="Close">✕</button></div><div class="yt-video"><div></div></div><p class="yt-text" role="status"></p><ol class="yt-queue" aria-label="Queue"></ol>';
+    $('.yt-close').onclick = close; $('.yt-next').onclick = next;
     document.body.append(box); box.show(); // not showModal: the list stays usable
   }
-  function say(text) { box.querySelector('.yt-text').textContent = text; box.querySelector('.yt-text').hidden = !text; }
-
-  function play(a, text) {
+  function close() {
+    clearTimeout(timer);
+    if (player) player.destroy();
+    if (box) { box.close(); box.remove(); }
+    player = box = now = null; queue = []; busy = false; marks();
+  }
+  function say(text) { $('.yt-text').textContent = text; $('.yt-text').hidden = !text; }
+  function marks() { // in the list on the page
+    document.querySelectorAll('.song.playing, .song.queued').forEach(function (a) { a.classList.remove('playing', 'queued'); });
+    if (now) now.a.classList.add('playing');
+    queue.forEach(function (s) { s.a.classList.add('queued'); });
+  }
+  function show() {
+    var ol = $('.yt-queue'); ol.textContent = ''; ol.hidden = !queue.length; $('.yt-next').hidden = !queue.length;
+    queue.forEach(function (song) {
+      var li = document.createElement('li'), go = document.createElement('button'), off = document.createElement('button');
+      go.type = off.type = 'button'; go.className = 'yt-go'; go.textContent = song.text; go.title = 'Play now';
+      off.textContent = '✕'; off.setAttribute('aria-label', 'Remove ' + song.text + ' from the queue');
+      go.onclick = function () { take(song); play(song); };
+      off.onclick = function () { take(song); show(); };
+      li.append(go, off); ol.append(li);
+    });
+    marks();
+  }
+  function take(song) { queue = queue.filter(function (s) { return s !== song; }); }
+  function add(song) {
     if (!box) open();
-    var mine = ++turn;
-    if (current) current.classList.remove('playing');
-    current = a; a.classList.add('playing');
-    if (player) { player.destroy(); player = null; }
-    box.querySelector('strong').textContent = text; box.querySelector('strong').title = text;
-    box.querySelector('.yt-bar a').href = search(text);
-    box.querySelector('.yt-video').innerHTML = '<div></div>';
+    if (!busy) return play(song);
+    if (queue.some(function (s) { return s.a === song.a; })) return; // it is in the queue already
+    queue.push(song); find(song); show();
+    $('.yt-queue').lastChild.scrollIntoView({ block: 'nearest' });
+  }
+  function next() { if (queue.length) play(queue.shift()); else busy = false; }
+  function fail(text) { // go on with the queue after a moment
+    say(text);
+    if (queue.length) timer = setTimeout(next, 4000); else busy = false;
+  }
+
+  function play(song) {
+    clearTimeout(timer);
+    now = song; busy = true; song.n = 0; show();
+    $('strong').textContent = $('strong').title = song.text; $('.yt-bar a').href = search(song.text);
+    if (player && player.stopVideo) player.stopVideo();
     say('Searching…');
-    Promise.all([
-      fetch('/youtube.php?page=' + encodeURIComponent(page) + '&song=' + key(text)).then(function (r) { return r.json(); }),
-      youtube()
-    ]).then(function (r) {
-      if (mine !== turn) return; // another song was clicked, or it was closed
-      var ids = r[0].ids, n = 0;
-      if (!ids.length) throw 0;
+    Promise.all([find(song), youtube()]).then(function (r) {
+      if (now !== song) return; // another song was chosen, or it was closed
+      song.list = r[0];
+      if (!song.list.length) return fail('Nothing found. Use the link above to search on YouTube.');
       say('');
-      player = new r[1].Player(box.querySelector('.yt-video div'), {
-        width: '100%', height: '100%', videoId: ids[0], host: 'https://www.youtube-nocookie.com',
+      if (player && player.loadVideoById) return player.loadVideoById(song.list[0]); // the same player: a phone then keeps playing by itself
+      if (player) player.destroy();
+      $('.yt-video').innerHTML = '<div></div>';
+      player = new r[1].Player($('.yt-video div'), {
+        width: '100%', height: '100%', videoId: song.list[0], host: 'https://www.youtube-nocookie.com',
         playerVars: { autoplay: 1, playsinline: 1, rel: 0 },
         events: {
           onReady: function (e) { e.target.playVideo(); },
+          onStateChange: function (e) {
+            if (e.data === 0) next(); // the end
+            else if (e.data === 1) busy = true; // started again after the end
+          },
           onError: function (e) { // this one may not be shown here: try the next
-            if (++n < ids.length) e.target.loadVideoById(ids[n]); else say('This one only plays on YouTube itself: use the link above.');
+            if (now.list && ++now.n < now.list.length) e.target.loadVideoById(now.list[now.n]); else fail('This one only plays on YouTube itself: use the link above.');
           }
         }
       });
-    }).catch(function () { if (mine === turn && box) say('Nothing found. Use the link above to search on YouTube.'); });
+    }).catch(function () { if (now === song && box) fail('YouTube cannot be reached. Try the link above.'); });
   }
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && box) close(); });
 })();

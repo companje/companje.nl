@@ -11,3 +11,11 @@
 .yt-video iframe { display: block; width: 100%; height: 100%; border: 0; }
 .yt-text { margin: 0 !important; padding: 8px 12px; font-size: .9rem; }
 .yt-text[hidden] { display: none; }
+.yt-bar button[hidden], .yt-queue[hidden] { display: none; }
+.yt-queue { margin: 0; padding: 6px 6px 6px 0; max-height: min(11rem, 30vh); overflow: auto; overscroll-behavior: contain; counter-reset: q; list-style: none; font-size: .9rem; border-top: 1px solid #333; }
+.yt-queue li { display: flex; align-items: center; counter-increment: q; }
+.yt-queue li::before { content: counter(q); width: 2.2rem; flex: none; text-align: right; color: #999; }
+.yt-queue button { padding: 4px 11px; border: 0; background: none; color: #bbb; font: inherit; cursor: pointer; }
+.yt-queue .yt-go { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; color: #fff; }
+.yt-queue button:hover { color: #6cb8ff; }
+.song.queued::after { content: 'queued'; margin-left: .6rem; padding: 0 .4rem; border-radius: 3px; background: #e6f1fb; color: #0275d8; font-size: .75rem; }
