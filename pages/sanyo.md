@@ -3,7 +3,7 @@ title: Sanyo MBC-550/555
 dates: true
 ---
 
-# Various experiments in online Sanyo Emulator
+# Various experiments in my online Sanyo Emulator
 ![twister](disks/twister.img)
 ![city-flight](disks/city-flight.img)
 ![wolfram](disks/wolfram.img)
