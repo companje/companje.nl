@@ -13,7 +13,8 @@ body { margin: 0; font: 14px/1.4 Roboto, system-ui, sans-serif; color: #212529; 
 .bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 6px 8px; background: #212121; color: #fff; }
 .bar strong { flex: 1 1 8rem; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 button, select { font: inherit; padding: 5px 10px; border: 1px solid #ccc; border-radius: 4px; background: #fff; color: inherit; cursor: pointer; }
-.bar button { border: 0; background: #444; color: #fff; }
+.bar button, .bar a { border: 0; background: #444; color: #fff; }
+.bar a { padding: 5px 10px; border-radius: 4px; text-align: center; text-decoration: none; }
 .bar button[aria-expanded="true"] { background: #777; }
 #settings { position: absolute; z-index: 5; right: 8px; width: min(17rem, calc(100% - 16px)); display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 12px; background: #fff; border-radius: 0 0 6px 6px; box-shadow: 0 8px 24px rgba(0,0,0,.5); }
 #settings label { grid-column: 1 / -1; display: grid; grid-template-columns: 5.5rem 1fr; align-items: center; }
@@ -28,7 +29,7 @@ canvas { display: block; width: 100%; height: 100%; filter: brightness(var(--bri
 #keys button:active { background: #212529; color: #fff; }
 #keys .wide { min-width: 5rem; }
 #typed { position: absolute; opacity: 0; width: 1px; height: 1px; font-size: 16px; pointer-events: none; }
-@media (max-width: 480px) { .bar strong { flex-basis: 100%; } .bar button { flex: 1 1 auto; } }
+@media (max-width: 480px) { .bar strong { flex-basis: 100%; } .bar button, .bar a { flex: 1 1 auto; } }
 /* over the whole screen: js/emulator.js makes the frame that big */
 .full body { background: #000; }
 .full #emu { height: 100vh; height: 100dvh; display: flex; flex-direction: column; }
@@ -37,7 +38,7 @@ canvas { display: block; width: 100%; height: 100%; filter: brightness(var(--bri
 .full #keys { justify-content: center; }
 /* full screen: only the picture, with two quiet buttons in the corner */
 .bare .bar { position: absolute; z-index: 6; top: 0; right: 0; padding: 8px; background: none; }
-.bare #title, .bare #b-full, .bare .line { display: none; }
+.bare #title, .bare #b-download, .bare #b-full, .bare .line { display: none; }
 .bare .bar button { flex: none; padding: 3px 9px; font-size: 12px; background: rgba(40,40,40,.6); opacity: .45; transition: opacity .15s; }
 .bare .bar button:hover, .bare .bar button:focus-visible, .bare .bar button[aria-expanded="true"] { opacity: 1; }
 .bare #settings { top: 42px; border-radius: 6px; }
@@ -48,6 +49,7 @@ canvas { display: block; width: 100%; height: 100%; filter: brightness(var(--bri
   <div class="bar">
     <strong id="title"></strong>
     <button type="button" id="b-settings" aria-expanded="false" aria-controls="settings">Settings</button>
+    <a id="b-download" hidden>Download</a>
     <button type="button" id="b-full">Full screen</button>
     <button type="button" id="b-close" aria-label="Close the emulator">✕</button>
   </div>
@@ -141,7 +143,7 @@ monitor.addEventListener('dragleave', () => monitor.classList.remove('drop'));
 monitor.addEventListener('drop', async (e) => {
   e.preventDefault(); monitor.classList.remove('drop');
   const f = e.dataTransfer.files[0]; if (!f) return;
-  if (!e.shiftKey) $('title').textContent = f.name;
+  if (!e.shiftKey) { $('title').textContent = f.name; $('b-download').hidden = true; }
   emu.boot(new Uint8Array(await f.arrayBuffer()), f.name, e.shiftKey ? 1 : 0); focus();
 });
 
@@ -151,6 +153,7 @@ $('title').textContent = q.get('title') || name;
 if (disk.origin === location.origin && /^\/(disks|downloads)\//.test(disk.pathname)) {
   const r = await fetch(disk).catch(() => null);
   if (r && r.ok && !/html/.test(r.headers.get('content-type') || '')) {
+    $('b-download').href = disk.pathname; $('b-download').download = name; $('b-download').title = 'Download the disk image ' + name; $('b-download').hidden = false;
     const how = ['swap', 'run', 'basic'].filter((k) => disk.searchParams.get(k)).map((k) => ({ [k]: disk.searchParams.get(k) }))[0];
     if (how) await emu.launch('/disks/msdos211.img', 'MS-DOS 2.11', disk.href, name, how); // start MS-DOS first
     else await emu.boot(new Uint8Array(await r.arrayBuffer()), name);
