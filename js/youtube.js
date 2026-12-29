@@ -1,9 +1,10 @@
 // For pages with "youtube: true" at the top, like songs: a click on a line plays it from YouTube in a small window in the
 // corner. The page stays usable: a click on another line puts it in the queue below the video. youtube.php does the searching.
+// Shuffle: when the queue is empty it goes on with a random line of the page, of the ones that the search box shows.
 // With cmd/ctrl-click, or when nothing is found, the line opens the search results on YouTube.
 (function () {
   var page = document.currentScript.dataset.page, box = null, player = null, api = null;
-  var now = null, queue = [], busy = false, timer = 0; // a song: { a: its link, text, ids: a promise, list, n }; busy: now is playing, paused or loading
+  var now = null, queue = [], busy = false, timer = 0, shuffle = false, played = [], fails = 0; // a song: { a: its link, text, ids: a promise, list, n }; busy: now is playing, paused or loading
   function search(text) { return 'https://www.youtube.com/results?search_query=' + encodeURIComponent(text); }
   function key(text) { return text.toLowerCase().replace(/[^a-z0-9]+/g, ''); } // section_key() in sections.php
 
@@ -30,15 +31,19 @@
   function $(sel) { return box.querySelector(sel); }
   function open() {
     box = document.createElement('dialog'); box.className = 'yt'; box.setAttribute('aria-label', 'YouTube player');
-    box.innerHTML = '<div class="yt-bar"><strong></strong><a target="_blank" rel="noopener">YouTube</a><button type="button" class="yt-next" title="Next song">Next</button><button type="button" class="yt-close" aria-label="Close">✕</button></div><div class="yt-video"><div></div></div><p class="yt-text" role="status"></p><ol class="yt-queue" aria-label="Queue"></ol>';
-    $('.yt-close').onclick = close; $('.yt-next').onclick = next;
+    box.innerHTML = '<div class="yt-bar"><strong></strong><a target="_blank" rel="noopener">YouTube</a><button type="button" class="yt-shuffle" aria-pressed="false" aria-label="Shuffle" title="Shuffle: random songs from this page"><i class="fa fa-random" aria-hidden="true"></i></button><button type="button" class="yt-next" title="Next song">Next</button><button type="button" class="yt-close" aria-label="Close">✕</button></div><div class="yt-video"><div></div></div><p class="yt-text" role="status"></p><ol class="yt-queue" aria-label="Queue"></ol>';
+    $('.yt-close').onclick = close; $('.yt-next').onclick = function () { fails = 0; next(); };
+    $('.yt-shuffle').onclick = function () {
+      shuffle = !shuffle; fails = 0; this.setAttribute('aria-pressed', String(shuffle)); show();
+      if (shuffle && !busy) next();
+    };
     document.body.append(box); box.show(); // not showModal: the list stays usable
   }
   function close() {
     clearTimeout(timer);
     if (player) player.destroy();
     if (box) { box.close(); box.remove(); }
-    player = box = now = null; queue = []; busy = false; marks();
+    player = box = now = null; queue = []; busy = shuffle = false; played = []; fails = 0; marks();
   }
   function say(text) { $('.yt-text').textContent = text; $('.yt-text').hidden = !text; }
   function marks() { // in the list on the page
@@ -47,7 +52,7 @@
     queue.forEach(function (s) { s.a.classList.add('queued'); });
   }
   function show() {
-    var ol = $('.yt-queue'); ol.textContent = ''; ol.hidden = !queue.length; $('.yt-next').hidden = !queue.length;
+    var ol = $('.yt-queue'); ol.textContent = ''; ol.hidden = !queue.length; $('.yt-next').hidden = !queue.length && !shuffle;
     queue.forEach(function (song) {
       var li = document.createElement('li'), go = document.createElement('button'), off = document.createElement('button');
       go.type = off.type = 'button'; go.className = 'yt-go'; go.textContent = song.text; go.title = 'Play now';
@@ -66,15 +71,26 @@
     queue.push(song); find(song); show();
     $('.yt-queue').lastChild.scrollIntoView({ block: 'nearest' });
   }
-  function next() { if (queue.length) play(queue.shift()); else busy = false; }
+  function any() { // a random song that was not played yet
+    var all = Array.prototype.filter.call(document.querySelectorAll('.song'), function (a) { return a.offsetParent && !(now && a === now.a); });
+    var left = all.filter(function (a) { return played.indexOf(a) < 0; });
+    if (!left.length) { played = []; left = all; } // all of them were played: start again
+    var a = left[Math.floor(Math.random() * left.length)];
+    return a && { a: a, text: a.textContent.trim() };
+  }
+  function next() {
+    var song = queue.shift() || (shuffle && any());
+    if (song) play(song); else busy = false;
+  }
   function fail(text) { // go on with the queue after a moment
     say(text);
-    if (queue.length) timer = setTimeout(next, 4000); else busy = false;
+    if (queue.length || (shuffle && ++fails < 5)) timer = setTimeout(next, 4000); // not through the whole page when YouTube is down
+    else busy = false;
   }
 
   function play(song) {
     clearTimeout(timer);
-    now = song; busy = true; song.n = 0; show();
+    now = song; busy = true; played.push(song.a); song.n = 0; show();
     $('strong').textContent = $('strong').title = song.text; $('.yt-bar a').href = search(song.text);
     if (player && player.stopVideo) player.stopVideo();
     say('Searching…');
@@ -93,7 +109,7 @@
           onReady: function (e) { e.target.playVideo(); },
           onStateChange: function (e) {
             if (e.data === 0) next(); // the end
-            else if (e.data === 1) busy = true; // started again after the end
+            else if (e.data === 1) { busy = true; fails = 0; } // started again after the end
           },
           onError: function (e) { // this one may not be shown here: try the next
             if (now.list && ++now.n < now.list.length) e.target.loadVideoById(now.list[now.n]); else fail('This one only plays on YouTube itself: use the link above.');

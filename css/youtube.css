@@ -19,3 +19,4 @@
 .yt-queue .yt-go { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; color: #fff; }
 .yt-queue button:hover { color: #6cb8ff; }
 .song.queued::after { content: 'queued'; margin-left: .6rem; padding: 0 .4rem; border-radius: 3px; background: #e6f1fb; color: #0275d8; font-size: .75rem; }
+.yt-bar .yt-shuffle[aria-pressed="true"] { background: #0275d8; }
