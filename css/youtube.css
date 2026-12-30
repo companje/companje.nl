@@ -22,3 +22,5 @@
 .yt-bar .yt-shuffle[aria-pressed="true"] { background: #0275d8; }
 .mix { margin-left: auto; padding: .3rem .8rem; border: 1px solid #bbb; border-radius: .25rem; background: #fff; color: inherit; font: inherit; cursor: pointer; }
 .mix:hover { border-color: #0275d8; color: #0275d8; }
+/* the title, Shuffle and the search box stay below the menu */
+.sec-top { position: sticky; top: 56px; z-index: 10; margin: -.75rem -1.25rem 1rem; padding: .75rem 1.25rem 1.25rem; background: #fff; }

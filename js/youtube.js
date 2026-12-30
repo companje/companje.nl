@@ -99,7 +99,7 @@
     if (!a.offsetParent) return; // hidden by the search box
     var r = a.getBoundingClientRect(), b = box.getBoundingClientRect();
     var bottom = r.right > b.left ? b.top : window.innerHeight; // not behind the player
-    if (r.top >= 70 && r.bottom <= bottom) return; // 70: the menu at the top
+    if (r.top >= (top ? 56 + top.offsetHeight : 70) && r.bottom <= bottom) return; // not behind the menu (56) and the title bar, that stay at the top
     window.scrollTo({ top: window.scrollY + r.top - window.innerHeight / 3, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
   }
   function play(song) {
@@ -153,6 +153,9 @@
     button.innerHTML = '<i class="fa fa-random" aria-hidden="true"></i> Shuffle'; button.onclick = mix;
     top.insertBefore(button, top.querySelector('.sec-search'));
   }
-  if (input) input.addEventListener('input', function () { if (box) show(); }); // is there still a next song?
+  if (input) input.addEventListener('input', function () {
+    if (window.scrollY) window.scrollTo({ top: 0, behavior: 'instant' }); // the title bar stays in view: show the results from the first one
+    if (box) show(); // is there still a next song?
+  });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && box) close(); });
 })();
