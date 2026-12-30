@@ -1,6 +1,7 @@
 // For pages with "youtube: true" at the top, like songs: a click on a line plays it from YouTube in a small window in the
 // corner. The page stays usable: a click on another line puts it in the queue below the video. youtube.php does the searching.
-// Shuffle: when the queue is empty it goes on with a random line of the page, of the ones that the search box shows.
+// When the queue is empty it goes on with the line below, or with shuffle on with a random line; only lines that the search box shows.
+// The Shuffle button at the top of the page puts the lines themselves in a random order, until the page is loaded again.
 // With cmd/ctrl-click, or when nothing is found, the line opens the search results on YouTube.
 (function () {
   var page = document.currentScript.dataset.page, box = null, player = null, api = null;
@@ -32,7 +33,7 @@
   function open() {
     box = document.createElement('dialog'); box.className = 'yt'; box.setAttribute('aria-label', 'YouTube player');
     box.innerHTML = '<div class="yt-bar"><strong></strong><a target="_blank" rel="noopener">YouTube</a><button type="button" class="yt-shuffle" aria-pressed="false" aria-label="Shuffle" title="Shuffle: random songs from this page"><i class="fa fa-random" aria-hidden="true"></i></button><button type="button" class="yt-next" title="Next song">Next</button><button type="button" class="yt-close" aria-label="Close">✕</button></div><div class="yt-video"><div></div></div><p class="yt-text" role="status"></p><ol class="yt-queue" aria-label="Queue"></ol>';
-    $('.yt-close').onclick = close; $('.yt-next').onclick = function () { fails = 0; next(); };
+    $('.yt-close').onclick = close; $('.yt-next').onclick = function () { fails = 0; if (queue.length || upcoming()) next(); };
     $('.yt-shuffle').onclick = function () {
       shuffle = !shuffle; fails = 0; this.setAttribute('aria-pressed', String(shuffle)); show();
       if (shuffle && !busy) next();
@@ -52,7 +53,7 @@
     queue.forEach(function (s) { s.a.classList.add('queued'); });
   }
   function show() {
-    var ol = $('.yt-queue'); ol.textContent = ''; ol.hidden = !queue.length; $('.yt-next').hidden = !queue.length && !shuffle;
+    var ol = $('.yt-queue'); ol.textContent = ''; ol.hidden = !queue.length; $('.yt-next').hidden = !queue.length && !upcoming();
     queue.forEach(function (song) {
       var li = document.createElement('li'), go = document.createElement('button'), off = document.createElement('button');
       go.type = off.type = 'button'; go.className = 'yt-go'; go.textContent = song.text; go.title = 'Play now';
@@ -78,13 +79,19 @@
     var a = left[Math.floor(Math.random() * left.length)];
     return a && { a: a, text: a.textContent.trim() };
   }
+  function below() { // the song under this one on the page, as it is sorted now
+    var all = Array.from(document.querySelectorAll('.song'));
+    var a = now && all.slice(all.indexOf(now.a) + 1).filter(function (a) { return a.offsetParent; })[0];
+    return a && { a: a, text: a.textContent.trim() };
+  }
+  function upcoming() { return shuffle ? any() : below(); }
   function next() {
-    var song = queue.shift() || (shuffle && any());
+    var song = queue.shift() || upcoming();
     if (song) play(song); else busy = false;
   }
   function fail(text) { // go on with the queue after a moment
     say(text);
-    if (queue.length || (shuffle && ++fails < 5)) timer = setTimeout(next, 4000); // not through the whole page when YouTube is down
+    if (queue.length || (++fails < 5 && upcoming())) timer = setTimeout(next, 4000); // not through the whole page when YouTube is down
     else busy = false;
   }
 
@@ -118,5 +125,27 @@
       });
     }).catch(function () { if (now === song && box) fail('YouTube cannot be reached. Try the link above.'); });
   }
+
+  function mix() { // the lines of the page in a random order
+    var lists = new Set(Array.from(document.querySelectorAll('.song'), function (a) { return a.closest('li').parentElement; }));
+    lists.forEach(function (list) {
+      var lines = Array.from(list.children), last = null;
+      for (var i = lines.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), line = lines[i]; lines[i] = lines[j]; lines[j] = line; }
+      list.append.apply(list, lines);
+      lines.forEach(function (li) { // only the first of a day shows its date, see js/dates.js
+        if (li.dataset.date) li.classList.toggle('same', li.dataset.date === last);
+        last = li.dataset.date;
+      });
+    });
+    if (box) show();
+  }
+  var top = document.querySelector('.sec-top'), input = document.getElementById('sec-q');
+  if (top && document.querySelector('.song')) {
+    var button = document.createElement('button');
+    button.type = 'button'; button.className = 'mix'; button.title = 'Put the songs in a random order';
+    button.innerHTML = '<i class="fa fa-random" aria-hidden="true"></i> Shuffle'; button.onclick = mix;
+    top.insertBefore(button, top.querySelector('.sec-search'));
+  }
+  if (input) input.addEventListener('input', function () { if (box) show(); }); // is there still a next song?
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && box) close(); });
 })();

@@ -20,3 +20,5 @@
 .yt-queue button:hover { color: #6cb8ff; }
 .song.queued::after { content: 'queued'; margin-left: .6rem; padding: 0 .4rem; border-radius: 3px; background: #e6f1fb; color: #0275d8; font-size: .75rem; }
 .yt-bar .yt-shuffle[aria-pressed="true"] { background: #0275d8; }
+.mix { margin-left: auto; padding: .3rem .8rem; border: 1px solid #bbb; border-radius: .25rem; background: #fff; color: inherit; font: inherit; cursor: pointer; }
+.mix:hover { border-color: #0275d8; color: #0275d8; }
