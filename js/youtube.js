@@ -95,9 +95,16 @@
     else busy = false;
   }
 
+  function reveal(a) { // scroll the page to this song, unless it is in view already
+    if (!a.offsetParent) return; // hidden by the search box
+    var r = a.getBoundingClientRect(), b = box.getBoundingClientRect();
+    var bottom = r.right > b.left ? b.top : window.innerHeight; // not behind the player
+    if (r.top >= 70 && r.bottom <= bottom) return; // 70: the menu at the top
+    window.scrollTo({ top: window.scrollY + r.top - window.innerHeight / 3, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+  }
   function play(song) {
     clearTimeout(timer);
-    now = song; busy = true; played.push(song.a); song.n = 0; show();
+    now = song; busy = true; played.push(song.a); song.n = 0; show(); reveal(song.a);
     $('strong').textContent = $('strong').title = song.text; $('.yt-bar a').href = search(song.text);
     if (player && player.stopVideo) player.stopVideo();
     say('Searching…');
