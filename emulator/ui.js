@@ -1,5 +1,5 @@
 // Browser front-end for the MBC-555 emulator: screen, keyboard, sound, disks.
-import { MBC555, Disk, CPU_HZ } from './mbc555.js';
+import { MBC555, Disk, CPU_HZ, PICTURE } from './mbc555.js';
 import { DriveSound } from './drive-sound.js';
 
 const KEYMAP = {
@@ -92,11 +92,17 @@ export class Emulator {
     if (this.paused || document.hidden) { this.drive?.stop(); return; }
     const before = this.m.cycles;
     const cycles = Math.round(dt / 1000 * CPU_HZ * (this.script ? Math.max(this.speed, 6) : this.speed));
-    if (this.script) { for (let done = 0; done < cycles; done += 20000) { this.m.run(20000); this.runScript(); } }
-    else this.m.run(cycles);
+    if (this.view && !this.script) this.view.advance(dt); // line by line: pages.js
+    else if (this.script) { for (let done = 0; done < cycles; done += 20000) { this.m.run(20000); this.runScript(); } }
+    else { // whole pictures: one for each picture of a 60 Hz screen, also when the browser is a bit early or late
+      this.owed = (this.owed || 0) + cycles / PICTURE;
+      const n = this.owed > 0.25 && this.owed < 1.75 ? 1 : Math.max(0, Math.round(this.owed));
+      this.m.runPictures(n); this.owed -= (this.m.cycles - before) / PICTURE;
+    }
     this.produceAudio();
-    if (this.drive) this.drive.update(this.m, before, (this.m.cycles - before) / CPU_HZ / Math.max(dt / 1000, 0.001)); else this.m.driveMoves.length = 0;
-    this.draw();
+    if (this.speed < 1) { this.drive?.stop(); this.m.driveMoves.length = 0; }
+    else if (this.drive) this.drive.update(this.m, before, (this.m.cycles - before) / CPU_HZ / Math.max(dt / 1000, 0.001)); else this.m.driveMoves.length = 0;
+    if (!this.view) this.draw(); else if (this.script) this.view.show();
   }
 
   draw() {

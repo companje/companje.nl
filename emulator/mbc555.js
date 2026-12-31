@@ -6,6 +6,8 @@ import { Disk } from './disk.js';
 export { Disk };
 
 export const CPU_HZ = 14318181 / 4;            // 3.579545 MHz
+export const PICTURE = 226 * 264;              // cycles for one picture of the monitor: 264 lines, 200 of them visible
+const PICTURE_END = 226 * 199 + 170;           // here the last visible line is ready
 const PIT_CLK0_HZ = 14318181 / 14 / 13;        // 78.67 kHz, clocks PIT counter 0
 const KBD_BYTE_CYCLES = Math.round(CPU_HZ / 1230 * 12); // one serial byte at ~1230 baud
 const RED_BASE = 0xF0000, BLUE_BASE = 0xF4000, PLANE_SIZE = 0x4000;
@@ -343,13 +345,15 @@ export class MBC555 {
     this.driveMoves = []; this.driveUsedAt = -1; // head movements [cycle, tracks] and the last command, for the drive noise
     this.palette = [[0, 0, 0], [0, 0, 0xAA], [0, 0xAA, 0], [0, 0xAA, 0xAA], [0xAA, 0, 0], [0xAA, 0, 0xAA], [0xAA, 0xAA, 0], [0xC8, 0xC8, 0xC8]];
     this.monitor = 'color';
+    this.flips = []; // [cycle, page]: every change of the green page, for programs that change it while the beam goes down
     this.reset();
   }
   reset() {
     this.mem.fill(0, 0, this.ramSize); this.mem.fill(0, RED_BASE, RED_BASE + 2 * PLANE_SIZE);
     this.cpu.reset(); this.pic.imr = 0xFF; this.pic.isr = 0; this.pic.irr = 0; this.pic.levels = 0;
     this.kbd.expectMode = true; this.kbd.queue = []; this.kbd.rxReady = false;
-    this.vramPage = 0; this.setSpeaker(0);
+    this.vramPage = 0; this.flips = []; this.scrolled = [-1, 0]; // [picture, the start address it began with]
+    this.setSpeaker(0);
   }
   insert(drive, disk) { this.fdc.drives[drive] = disk; }
 
@@ -358,7 +362,14 @@ export class MBC555 {
     if (a < this.ramSize) return this.mem[a];
     if (a >= 0xFC000) return this.rom[a & 0x1FFF];
     if (a >= RED_BASE && a < RED_BASE + 2 * PLANE_SIZE) return this.mem[a];
-    return 0xFF;
+    return this.floating();
+  }
+  /** Memory that is not there gives the last byte that the video circuit has read (BradN, 2010): a program can see where the
+   *  beam is. The CRTC also goes on counting outside the visible part. Here it is always the green byte. */
+  floating() {
+    const R = this.crtc.regs, lines = (R[9] & 0x1F) + 1, t = this.cycles % (226 * 264), y = Math.floor(t / 226);
+    const ma = (((R[12] & 0x3F) << 8) | R[13]) + Math.floor(y / lines) * (R[1] || 80) + ((t % 226) >> 1);
+    return this.mem[this.greenBase() + ((ma * 4 + y % lines) % PLANE_SIZE)];
   }
   write8(a, v) {
     if (a < this.ramSize || (a >= RED_BASE && a < RED_BASE + 2 * PLANE_SIZE)) this.mem[a] = v;
@@ -382,10 +393,14 @@ export class MBC555 {
     switch (port >> 1) {
       case 0x00: case 0x01: case 0x02: case 0x03: this.pic.write((port >> 1) & 1, v); if (((port >> 1) & 1) === 0 && (v & 0x18) === 0) this.pic.eoiCheckLevels(); return;
       case 0x04: case 0x05: case 0x06: case 0x07: this.fdc.write((port >> 1) & 3, v); return;
-      case 0x08: case 0x09: case 0x0A: case 0x0B: this.vramPage = v; return;
+      case 0x08: case 0x09: case 0x0A: case 0x0B: this.vramPage = v; this.flips.push(this.cycles, v); if (this.flips.length > 12000) this.flips.splice(0, 6000); return;
       case 0x0C: case 0x0D: case 0x0E: case 0x0F: this.ppi.write((port >> 1) & 3, v); return;
       case 0x10: case 0x11: case 0x12: case 0x13: this.pit.write((port >> 1) & 3, v); return;
-      case 0x18: case 0x19: case 0x1A: case 0x1B: this.crtc.write((port >> 1) & 1, v); return;
+      case 0x18: case 0x19: case 0x1A: case 0x1B: {
+        const p = Math.floor(this.cycles / PICTURE); // the 6845 looks at the start address once for each picture: a change is for the next one
+        if (p !== this.scrolled[0]) this.scrolled = [p, this.startAddress()];
+        this.crtc.write((port >> 1) & 1, v); return;
+      }
       case 0x1C: case 0x1D: case 0x1E: case 0x1F: this.kbd.write((port >> 1) & 1, v); return;
     }
   }
@@ -410,8 +425,35 @@ export class MBC555 {
     }
   }
 
-  greenBase() {
-    switch (this.vramPage & 7) { case 4: return 0x08000; case 5: return 0x1C000; case 6: return 0x2C000; case 7: return 0x3C000; default: return 0x0C000; }
+  /** Runs whole pictures of the monitor, until the beam is just below the last visible line. Then the memory still has what
+   *  belongs to that picture. */
+  runPictures(n) {
+    const next = Math.ceil((this.cycles + 200 - PICTURE_END) / PICTURE) * PICTURE + PICTURE_END;
+    if (n > 0) this.run(next + (n - 1) * PICTURE - this.cycles);
+  }
+
+  startAddress() { return ((this.crtc.regs[12] & 0x3F) << 8) | this.crtc.regs[13]; }
+
+  greenBase(page = this.vramPage) {
+    switch (page & 7) { case 4: return 0x08000; case 5: return 0x1C000; case 6: return 0x2C000; case 7: return 0x3C000; default: return 0x0C000; }
+  }
+
+  /** Raster effects: a line takes 226 cycles, a picture 264 lines. If the page changed many times during the last whole
+   *  picture, this gives the green page for each place of the beam. Otherwise null: then the whole screen is the page of now. */
+  beam(lines = 200) {
+    const LINE = 226, from = Math.floor((this.cycles - PICTURE_END) / PICTURE) * PICTURE, f = this.flips;
+    let i = 0, n = 0;
+    while (i + 2 < f.length && f[i + 2] <= from) i += 2; // the last change before this picture
+    if (i) { f.splice(0, i); i = 0; }
+    for (let k = 0; k < f.length; k += 2) if (f[k] > from && f[k] <= from + PICTURE_END) n++;
+    if (n < 8) return null;
+    const base = new Int32Array(lines * 80);
+    for (let y = 0, o = 0; y < lines; y++) for (let x = 0; x < 80; x++, o++) { // a block of 8 pixels takes 2 cycles
+      const t = from + y * LINE + x * 2;
+      while (i + 2 < f.length && f[i + 2] <= t) i += 2;
+      base[o] = this.greenBase(f[i + 1]);
+    }
+    return base;
   }
 
   /** Renders the screen into an ImageData-compatible RGBA buffer; returns {width, height}. */
@@ -419,8 +461,8 @@ export class MBC555 {
     const R = this.crtc.regs;
     const cols = Math.min(R[1] || 80, 80), rows = Math.min(R[6] || 50, 100), lines = (R[9] & 0x1F) + 1;
     const width = Math.min(cols * 8, maxW), height = Math.min(rows * lines, maxH);
-    const start = ((R[12] & 0x3F) << 8) | R[13];
-    const mem = this.mem, g = this.greenBase();
+    const start = this.scrolled[0] === Math.floor((this.cycles - PICTURE_END) / PICTURE) ? this.scrolled[1] : this.startAddress();
+    const mem = this.mem, beam = this.beam(maxH); let g = this.greenBase();
     const mono = this.monitor !== 'color';
     const tint = this.monitor === 'amber' ? [255, 176, 0] : this.monitor === 'green' ? [51, 255, 102] : null;
     const pal = this.palette;
@@ -432,6 +474,7 @@ export class MBC555 {
         const offset = (ma * 4 + ra) % PLANE_SIZE;
         for (let x = 0; x < cols; x++) {
           const a = (offset + x * 4) % PLANE_SIZE;
+          if (beam) g = beam[y * 80 + x];
           const rb = mem[RED_BASE + a], gb = mem[g + a], bb = mem[BLUE_BASE + a];
           for (let bit = 7; bit >= 0; bit--) {
             if (mono) {

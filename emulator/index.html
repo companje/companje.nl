@@ -15,7 +15,7 @@ body { margin: 0; font: 14px/1.4 Roboto, system-ui, sans-serif; color: #212529; 
 button, select { font: inherit; padding: 5px 10px; border: 1px solid #ccc; border-radius: 4px; background: #fff; color: inherit; cursor: pointer; }
 .bar button, .bar a { border: 0; background: #444; color: #fff; }
 .bar a { padding: 5px 10px; border-radius: 4px; text-align: center; text-decoration: none; }
-.bar button[aria-expanded="true"] { background: #777; }
+.bar button[aria-expanded="true"], .bar button[aria-pressed="true"] { background: #777; }
 #settings { position: absolute; z-index: 5; right: 8px; width: min(17rem, calc(100% - 16px)); display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 12px; background: #fff; border-radius: 0 0 6px 6px; box-shadow: 0 8px 24px rgba(0,0,0,.5); }
 #settings label { grid-column: 1 / -1; display: grid; grid-template-columns: 5.5rem 1fr; align-items: center; }
 #settings label > * { width: 100%; min-width: 0; margin: 0; }
@@ -29,6 +29,27 @@ canvas { display: block; width: 100%; height: 100%; filter: brightness(var(--bri
 #keys button:active { background: #212529; color: #fff; }
 #keys .wide { min-width: 5rem; }
 #typed { position: absolute; opacity: 0; width: 1px; height: 1px; font-size: 16px; pointer-events: none; }
+/* look inside: pages.js */
+#pages { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px 10px; padding: 8px 10px 12px; background: #18181c; color: #ddd; outline: none; }
+#pages figure { margin: 0; min-width: 0; }
+#pages figcaption { display: flex; justify-content: space-between; gap: 6px; font-size: 13px; line-height: 1.7; white-space: nowrap; overflow: hidden; }
+#pages figcaption small { color: #888; font-family: Consolas, Monaco, monospace; }
+#pages figcaption b { font-weight: 500; color: #888; }
+#pages figure.now figcaption b { color: #fff; }
+#pages canvas { width: 100%; height: auto; aspect-ratio: 4 / 3; background: #000; }
+#pages .result { grid-column: 3 / 5; grid-row: 2 / 4; position: relative; }
+#pages .result #from { position: absolute; left: -8px; bottom: 0; width: 6px; height: calc(100% - 1.7 * 13px); aspect-ratio: auto; filter: none; image-rendering: pixelated; }
+#pages i { display: inline-block; width: 8px; height: 8px; margin-right: 5px; border-radius: 2px; }
+#inside { grid-column: 1 / 3; align-self: start; display: grid; gap: 10px; padding: 4px 6px 0 0; }
+#inside input { width: 100%; margin: 0; accent-color: #6cf; }
+#inside label { display: grid; gap: 4px; }
+#inside output { color: #fff; }
+#inside .row { display: flex; flex-wrap: wrap; gap: 6px; }
+#inside button { border: 0; background: #444; color: #fff; }
+#inside p { margin: 0; font: 12px/1.6 Consolas, Monaco, monospace; color: #aaa; min-height: 3.2em; }
+.full #pages { width: min(100vw, (100dvh - 150px) * 1.72); margin: auto; }
+.full.bare #pages { width: min(100vw, (100dvh - 90px) * 1.72); }
+@media (max-width: 600px) { #pages { grid-template-columns: repeat(2, minmax(0, 1fr)); } #pages .result { grid-column: 1 / 3; grid-row: 1; } #inside { grid-row: 2; } }
 @media (max-width: 480px) { .bar strong { flex-basis: 100%; } .bar button, .bar a { flex: 1 1 auto; } }
 /* over the whole screen: js/emulator.js makes the frame that big */
 .full body { background: #000; }
@@ -49,6 +70,7 @@ canvas { display: block; width: 100%; height: 100%; filter: brightness(var(--bri
   <div class="bar">
     <strong id="title"></strong>
     <button type="button" id="b-settings" aria-expanded="false" aria-controls="settings">Settings</button>
+    <button type="button" id="b-pages" aria-pressed="false" title="The four green pages, red and blue, live and as slow as you like">Pages</button>
     <a id="b-download" hidden>Download</a>
     <button type="button" id="b-full">Full screen</button>
     <button type="button" id="b-close" aria-label="Close the emulator">✕</button>
@@ -63,6 +85,25 @@ canvas { display: block; width: 100%; height: 100%; filter: brightness(var(--bri
     <label>Speed <select id="speed"><option value="1">3.58 MHz</option><option value="2">2×</option><option value="8">8×</option></select></label>
   </div>
   <div id="monitor" tabindex="0" aria-label="Emulator screen. Click to type."><canvas id="screen" width="1280" height="1000"></canvas></div>
+  <div id="pages" tabindex="0" aria-label="The pages of the video memory. Click to type." hidden>
+    <figure><figcaption><b><i style="background:rgb(255,170,60)"></i>Green page 1</b><small></small></figcaption><canvas width="640" height="400"></canvas></figure>
+    <figure><figcaption><b><i style="background:rgb(255,95,150)"></i>Green page 2</b><small>1C000h</small></figcaption><canvas width="640" height="400"></canvas></figure>
+    <figure><figcaption><b><i style="background:rgb(120,200,255)"></i>Green page 3</b><small>2C000h</small></figcaption><canvas width="640" height="400"></canvas></figure>
+    <figure><figcaption><b><i style="background:rgb(250,240,90)"></i>Green page 4</b><small>3C000h</small></figcaption><canvas width="640" height="400"></canvas></figure>
+    <figure class="now"><figcaption><b>Red</b><small>F0000h</small></figcaption><canvas width="640" height="400"></canvas></figure>
+    <figure class="now"><figcaption><b>Blue</b><small>F4000h</small></figcaption><canvas width="640" height="400"></canvas></figure>
+    <figure class="now result"><figcaption><b>Screen</b><small>the bar on the left: from which green page</small></figcaption><canvas width="1280" height="1000"></canvas><canvas id="from" width="1" height="200"></canvas></figure>
+    <div id="inside">
+      <label>Speed of the computer <input type="range" id="slow" min="0" max="1000" value="1000"><output id="how-slow" for="slow"></output></label>
+      <div class="row">
+        <button type="button" id="p-pause">Pause</button>
+        <button type="button" id="p-line" title="Stop, and go one line of the monitor further">+1 line</button>
+        <button type="button" id="p-picture" title="Stop, and go one picture further">+1 picture</button>
+        <button type="button" id="p-normal">Normal speed</button>
+      </div>
+      <p id="where"></p>
+    </div>
+  </div>
   <div class="line"><span id="status" role="status"></span></div>
   <div id="keys" hidden>
     <button type="button" data-code="27">Esc</button>
@@ -89,7 +130,7 @@ import { Emulator } from './ui.js';
 const $ = (id) => document.getElementById(id), framed = window.parent !== window;
 const tell = (o) => { if (framed) window.parent.postMessage(Object.assign({ type: 'emulator' }, o), location.origin); };
 const saved = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } };
-const monitor = $('monitor'), focus = () => monitor.focus({ preventScroll: true });
+const monitor = $('monitor'), focus = () => (emu.view ? $('pages') : monitor).focus({ preventScroll: true });
 new ResizeObserver(() => { if (!document.documentElement.classList.contains('full')) tell({ height: Math.ceil($('emu').getBoundingClientRect().height) }); }).observe($('emu'));
 
 const emu = new Emulator({ canvas: $('screen'), base: '../', onStatus: (t) => { $('status').textContent = t; } });
@@ -100,7 +141,8 @@ $('b-settings').onclick = () => settings($('settings').hidden);
 document.addEventListener('pointerdown', (e) => { if (!e.target.closest('#settings, #b-settings')) settings(false); });
 $('keys').hidden = !matchMedia('(pointer: coarse)').matches; // only a phone or tablet needs keys on the screen
 $('reset').onclick = () => { emu.reset(); focus(); };
-$('pause').onclick = () => { emu.paused = !emu.paused; $('pause').textContent = emu.paused ? 'Resume' : 'Pause'; };
+const pause = (on) => { emu.paused = on; $('pause').textContent = $('p-pause').textContent = on ? 'Resume' : 'Pause'; if (emu.view) emu.view.draw(); };
+$('pause').onclick = () => pause(!emu.paused);
 $('sound').onclick = async () => {
   await emu.enableAudio();
   const on = $('sound').getAttribute('aria-pressed') !== 'true';
@@ -110,10 +152,35 @@ const noise = (on) => { emu.setDriveNoise(on); $('drive').setAttribute('aria-pre
 noise(saved('drive-noise') !== 'off');
 $('drive').onclick = () => { const on = $('drive').getAttribute('aria-pressed') !== 'true'; noise(on); saved('drive-noise', on ? 'on' : 'off'); };
 $('tint').onchange = () => { emu.m.monitor = $('tint').value; };
-$('speed').onchange = () => { emu.speed = +$('speed').value; };
-const bright = () => monitor.style.setProperty('--brightness', $('bright').value / 100);
+$('speed').onchange = () => { emu.speed = +$('speed').value; if (emu.view) slower(); };
+const bright = () => $('emu').style.setProperty('--brightness', $('bright').value / 100);
 $('bright').value = saved('brightness') || 135; bright();
 $('bright').oninput = () => { bright(); saved('brightness', $('bright').value); };
+
+// look inside
+let P = null, slower = () => {};
+const pages = async (on) => {
+  P = P || await import('./pages.js');
+  slower = () => { $('slow').value = P.toSlider(emu.speed); $('how-slow').textContent = P.describe(emu.speed); };
+  const figures = [...document.querySelectorAll('#pages figure')], where = $('where');
+  emu.view = on ? new P.Pages(emu, figures.map((f) => f.querySelector('canvas')), $('from'), (s) => {
+    figures.slice(0, 4).forEach((f, k) => f.classList.toggle('now', s.beam ? k === s.page : s.used.has(k)));
+    figures[0].querySelector('small').textContent = s.first.toString(16).toUpperCase().padStart(5, '0') + 'h';
+    where.textContent = 'Picture ' + s.picture.toLocaleString('en') + ', begins at block ' + s.start + '. ' + (!s.beam ? 'Bright: what the monitor shows. Go slower to see the beam.'
+      : s.below ? 'The beam is below the picture, line ' + s.line + ' of 264: time for the program to work.' : 'The beam is at line ' + s.line + ' and takes green page ' + (s.page + 1) + '.');
+  }) : null;
+  if (!on) { pause(false); if (emu.speed < 1) { emu.speed = 1; $('speed').value = '1'; } }
+  $('pages').hidden = !on; monitor.hidden = on; $('b-pages').setAttribute('aria-pressed', String(on)); tell({ wide: on });
+  if (on) { slower(); emu.view.draw(); } else emu.draw();
+  focus();
+};
+$('b-pages').onclick = () => { if (emu.m) pages(!emu.view); };
+$('slow').oninput = () => { emu.speed = P.toSpeed(+$('slow').value); emu.view.owed = 0; slower(); $('speed').value = '1'; };
+$('slow').onpointerup = focus;
+$('p-pause').onclick = () => { pause(!emu.paused); focus(); };
+$('p-line').onclick = () => { pause(true); emu.view.stepLine(); focus(); };
+$('p-picture').onclick = () => { pause(true); emu.view.stepPicture(); focus(); };
+$('p-normal').onclick = () => { $('slow').value = 1000; $('slow').oninput(); pause(false); focus(); };
 
 // the page around it
 $('b-full').hidden = $('b-close').hidden = !framed;
@@ -131,6 +198,8 @@ document.addEventListener('keydown', (e) => { // Cmd+E: edit the page about this
   if (framed && e.metaKey && !e.shiftKey && !e.altKey && !e.ctrlKey && e.code === 'KeyE' && window.parent.editPage) { e.preventDefault(); e.stopPropagation(); window.parent.editPage(); }
 }, true);
 monitor.addEventListener('keydown', (e) => { if (emu.running && emu.key(e)) e.preventDefault(); });
+$('pages').addEventListener('keydown', (e) => { if (!e.target.closest('#inside') && emu.running && emu.key(e)) e.preventDefault(); });
+$('pages').addEventListener('click', (e) => { if (!e.target.closest('#inside')) focus(); });
 monitor.addEventListener('click', focus);
 document.querySelectorAll('#keys [data-code]').forEach((b) => b.addEventListener('pointerdown', (e) => { e.preventDefault(); emu.sendCode(+b.dataset.code); }));
 $('b-typed').onclick = () => $('typed').focus();

@@ -3,7 +3,7 @@
 // With a page pages/sanyo-disks-snake.md the popup shows that page next to the screen (page.php adds data-info).
 // With cmd/ctrl-click, or without JavaScript, the link still downloads the disk.
 (function () {
-  var open = null, DISK = /^\/(disks|downloads)\/.+\.(img|hfe)$/i, DISK_END = /\.(img|hfe)$/i;
+  var screens = [], open = null, DISK = /^\/(disks|downloads)\/.+\.(img|hfe)$/i, DISK_END = /\.(img|hfe)$/i;
 
   function full(on) {
     if (!open || open.on === on) return;
@@ -16,10 +16,11 @@
     if (on && req) { var p = req.call(f); if (p) p.catch(function () {}); } // an iPhone cannot: there it fills the window
     if (!on && (document.fullscreenElement || document.webkitFullscreenElement)) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
   }
+  function rest() { screens.forEach(function (f) { f(); }); } // the small screens stand still behind a popup: that leaves more time for the big one
   function close() {
     if (!open) return;
     full(false);
-    if (open.popup) { var p = open.popup; open = null; document.documentElement.style.overflow = ''; if (p.open) p.close(); p.remove(); return; }
+    if (open.popup) { var p = open.popup; open = null; document.documentElement.style.overflow = ''; if (p.open) p.close(); p.remove(); rest(); return; }
     open.frame.remove(); open = null;
   }
   ['fullscreenchange', 'webkitfullscreenchange'].forEach(function (t) {
@@ -30,6 +31,7 @@
     if (!open || e.origin !== location.origin || e.source !== open.frame.contentWindow || !e.data || e.data.type !== 'emulator') return;
     if (e.data.height && !open.on) { open.height = 'height:' + e.data.height + 'px'; open.frame.style.cssText = open.css + open.height; }
     if ('full' in e.data) full(e.data.full);
+    if ('wide' in e.data && open.popup) open.popup.classList.toggle('wide', e.data.wide); // the pages of the video memory next to each other
     if (e.data.close) close();
   });
 
@@ -62,7 +64,7 @@
     d.addEventListener('click', function (e) { if (e.target === d) close(); });
     d.addEventListener('close', close);
     document.documentElement.style.overflow = 'hidden';
-    d.showModal();
+    d.showModal(); rest();
   }
   function about(d, page) { // the text of the page, without its header, search box and small screens
     var side = document.createElement('aside'), text = document.createElement('div');
@@ -90,7 +92,7 @@
 
   // ---------- small running screens
   var style = document.createElement('style'); // as wide as fits, with room for the bars above and below the picture
-  style.textContent = '.emulator-popup{--side:0px;--w:min(1000px,96vw - var(--side),max(300px,(100vh - 110px)*4/3));width:calc(var(--w) + var(--side));max-width:none;max-height:96vh;margin:auto;padding:0;border:0;border-radius:6px;overflow:auto;background:#111;box-shadow:0 10px 50px rgba(0,0,0,.6)}.emulator-popup::backdrop{background:rgba(0,0,0,.65)}' +
+  style.textContent = '.emulator-popup{--side:0px;--w:min(1000px,96vw - var(--side),max(300px,(100vh - 110px)*4/3));width:calc(var(--w) + var(--side));max-width:none;max-height:96vh;margin:auto;padding:0;border:0;border-radius:6px;overflow:auto;background:#111;box-shadow:0 10px 50px rgba(0,0,0,.6)}.emulator-popup.wide{--side:0px!important;--w:min(96vw,max(300px,(96vh - 190px)*1.72))}.emulator-popup.wide aside{display:none}.emulator-popup::backdrop{background:rgba(0,0,0,.65)}' +
     '.emulator-info{padding:16px;background:#fff;color:#212529;font-size:15px;outline:none}.emulator-info h1{font-size:1.5rem}.emulator-info h2{font-size:1.15rem}.emulator-info img,.emulator-info iframe,.emulator-info video{max-width:100%;height:auto}.emulator-info iframe{aspect-ratio:16/9}.emulator-info pre{font-size:12px;overflow:auto}' +
     '@media(min-width:900px){.emulator-popup.with-info{--side:clamp(280px,27vw,380px)}.emulator-popup.with-info[open]{display:flex}.emulator-popup iframe{flex:none}.emulator-popup aside{position:relative;width:var(--side)}.emulator-popup .emulator-info{position:absolute;inset:0;overflow:auto}}'; // beside the screen, or below it on a small one
   document.head.append(style);
@@ -105,6 +107,8 @@
     b.append(c, label); img.replaceWith(b);
     b.addEventListener('click', function () { popup(b, to, name, img.getAttribute('data-info')); });
 
+    function stand() { if (emu) emu.paused = !visible || !!(open && open.popup); } // out of sight it stands still
+    screens.push(stand);
     function power() { // only when it comes into view for the first time
       return import('/emulator/ui.js').then(function (m) {
         emu = new m.Emulator({ canvas: c, base: '/' });
@@ -112,12 +116,12 @@
       }).then(function () {
         var how = ['swap', 'run', 'basic'].filter(function (k) { return to.searchParams.get(k); }).map(function (k) { var o = {}; o[k] = to.searchParams.get(k); return o; })[0];
         return how ? emu.launch('/disks/msdos211.img', 'MS-DOS 2.11', to.href, name, how) : emu.loadUrl(to.href, name);
-      }).then(function () { emu.paused = !visible; }, function () { label.textContent = name + ': cannot be read'; });
+      }).then(stand, function () { label.textContent = name + ': cannot be read'; });
     }
     new IntersectionObserver(function (es) {
       visible = es[es.length - 1].isIntersecting;
       if (visible && !ready) ready = power();
-      if (emu) emu.paused = !visible; // out of sight it stands still
+      stand();
     }).observe(b);
   }
   Array.prototype.forEach.call(document.querySelectorAll('.card-body img'), function (img) {
