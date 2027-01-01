@@ -3,6 +3,21 @@ title: Sanyo MBC-550/555
 dates: true
 ---
 
+# Smooth animations: page flipping and racing the beam
+New demos in 8088 assembly, made with Claude. The Sanyo has four pages of memory for green. Changing the page while the beam of the monitor goes down gives a floor with perspective, or a horse that reflects in water, at 60 pictures per second. The city and the trees also use the hardware scroll, and only draw what changes. They run well in the emulator. On my real MBC-555 the city still trembles a bit.
+
+Click on a screen to play. In city-color the keys `r`, `g` and `b` switch a colour off and on.
+
+![city-color](disks/city-color.img)
+![tree-scroll](disks/tree-scroll.img)
+![tixy-smooth](disks/tixy-smooth.img)
+![floor](disks/floor.img)
+![reflection](disks/reflection.img)
+![galloping-horse](disks/galloping-horse.img)
+![sierpinski-zoom](disks/sierpinski-zoom.img)
+
+The city is after [City in a Bottle](https://frankforce.com/city-in-a-bottle-a-256-byte-raycasting-system/) by Frank Force, tixy after [tixy.land](https://tixy.land) by Martin Kleppe. The horse is Annie G., photographed by Eadweard Muybridge in 1887.
+
 # Various experiments in my online Sanyo Emulator
 During Christmas 2026 I and Claude created an online Sanyo Emulator in Javascript. The emulator can boot .img and .hfe diskimages. Multiple instances can run at the same time as you can see in the gallery below. It can also boot flux copies of disks with copy protection such as Time Bandit.
 ![twister](disks/twister.img)
